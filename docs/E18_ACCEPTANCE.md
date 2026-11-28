@@ -16,7 +16,7 @@ Statuts : **PASS** = vérifié par un test automatisé exécuté en CI ; **EN AT
 | Cinq résolutions | 360 (zoom), 768, 1280, 1440, 1920 et ruptures 767/1199/1200 (E18a, E15) | PASS |
 | Contrastes | Chaque texte visible, deux thèmes, 4,5:1 ou 3:1 (E18a) | PASS |
 | Budgets mesurés | Lignes `E18A-BUDGET` du journal CI ; dernières valeurs locales : premier rendu 144 ms, aperçu 404 ms, interactions ≤ 66 ms | PASS (machine de référence à fixer) |
-| Captures approuvées | 30 captures, voir ci-dessous | EN ATTENTE |
+| Captures approuvées | 30 captures du 26/11/2026, approuvées par le propriétaire le 28/11/2026 | PASS (approbation du propriétaire) |
 | Lecteur d'écran | Checklist Orca ci-dessous | EN ATTENTE |
 | CI verte | Dernières exécutions de `main` | PASS |
 | Absence de P0/P1 | Revue indépendante non faite (auto-revues seulement) ; remarques P1 des revues automatiques traitées (PR #55) ou non applicables (commits inexistants ou historiques) | À FAIRE |
@@ -53,7 +53,7 @@ FORGE_E2E=1 FORGE_E2E_SCREENSHOTS=$PWD/.tmp-shots/e18 python3 -m unittest \
   tests.test_e2e_acceptance_firefox.FirefoxPhoneDarkTests
 ```
 
-Le propriétaire approuve ou liste les défauts visuels ; chaque défaut devient une correction testée avant la bascule.
+Approuvées par le propriétaire le 28/11/2026, sans défaut signalé. Toute modification visuelle ultérieure de la v2 avant la bascule demande de nouvelles captures.
 
 ## Checklist lecteur d'écran (Orca, Firefox)
 
