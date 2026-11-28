@@ -9,12 +9,14 @@ import re
 ROOT = Path(__file__).parent
 STATIC = {
     "/favicon.svg": (ROOT / "assets" / "favicon.svg", "image/svg+xml"),
-    "/": (ROOT / "ui" / "index.html", "text/html; charset=utf-8"),
+    # E18 : bascule. `/` sert le parcours v2 ; l'interface precedente reste sur `/v1` pendant la transition.
+    "/": (ROOT / "ui" / "v2" / "journey.html", "text/html; charset=utf-8"),
+    "/v1": (ROOT / "ui" / "index.html", "text/html; charset=utf-8"),
     "/legacy": (ROOT / "ui" / "legacy.html", "text/html; charset=utf-8"),
     "/css/app.css": (ROOT / "ui" / "css" / "app.css", "text/css; charset=utf-8"),
     "/js/app.js": (ROOT / "ui" / "js" / "app.js", "text/javascript; charset=utf-8"),
     "/js/legacy.js": (ROOT / "ui" / "js" / "legacy.js", "text/javascript; charset=utf-8"),
-    # E16 : parcours v2 sur une route distincte jusqu'a la bascule E18 ; tokens du design system E14.
+    # E16 : route historique du parcours v2, conservee pour les favoris ; tokens du design system E14.
     "/v2/parcours": (ROOT / "ui" / "v2" / "journey.html", "text/html; charset=utf-8"),
     "/v2/journey.css": (ROOT / "ui" / "v2" / "journey.css", "text/css; charset=utf-8"),
     "/v2/journey.js": (ROOT / "ui" / "v2" / "journey.js", "text/javascript; charset=utf-8"),

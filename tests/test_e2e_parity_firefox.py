@@ -127,6 +127,19 @@ class FirefoxParityTests(acceptance.Common, unittest.TestCase):
         self.wait("return window.forgeJourney.state.online !== null && window.forgeJourney.state.validation === 'valid'")
         self.assert_no_errors()
 
+    # --- Bascule (E18) --------------------------------------------------------------------------
+    def test_root_opens_the_v2_journey_and_links_both_ways(self):
+        self.cmd("POST", "/url", {"url": self.base + "/"})
+        self.wait("return performance.getEntriesByName('forge-ready').length === 1")
+        self.js(acceptance.ERROR_CAPTURE)
+        self.assertEqual(self.js("return document.title"), "Forge-my-Project")
+        self.assertEqual(self.js("return document.querySelectorAll('#step-list button').length"), 7)
+        self.assert_no_errors()
+        self.click('.topbar-link[href="/v1"]')
+        self.wait("return location.pathname === '/v1' && document.querySelectorAll('#profile-select option').length > 1")
+        self.click('a[href="/"]')
+        self.wait("return location.pathname === '/' && performance.getEntriesByName('forge-ready').length === 1")
+
     # --- Export et import JSON ---------------------------------------------------------------
     def test_export_then_import(self):
         journey.FirefoxJourneyTests.fill_minimal(self, ("python",))

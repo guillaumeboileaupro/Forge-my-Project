@@ -65,7 +65,7 @@ Tout texte non fiable est inséré via `textContent`/attributs validés. Pas de 
 
 ## Gates avant bascule
 
-E15 et E16 restent derrière une route ou un point d'entrée distinct jusqu'à E18. L'ancienne interface demeure la référence fonctionnelle. La bascule exige : parité de parcours, tests serveur/JS, Firefox, clavier, deux thèmes, cinq résolutions, contrastes, budgets mesurés, captures approuvées, CI verte et absence de P0/P1.
+E15 et E16 restent derrière une route ou un point d'entrée distinct jusqu'à E18. Bascule E18 : `/` sert la v2, l'interface précédente reste sur `/v1` (voir docs/E18_ACCEPTANCE.md). L'ancienne interface demeure la référence fonctionnelle. La bascule exige : parité de parcours, tests serveur/JS, Firefox, clavier, deux thèmes, cinq résolutions, contrastes, budgets mesurés, captures approuvées, CI verte et absence de P0/P1.
 
 ## Implémentation E16 (préversion)
 

@@ -53,10 +53,17 @@ class RouteTests(unittest.TestCase):
         for shape in re.findall(r'<(?:path|circle|rect)[^>]+>', logo):
             self.assertIn(shape, html)
 
-    def test_current_interface_is_unchanged(self):
-        status, _, body = self.get("/")
+    def test_root_serves_the_v2_journey_and_v1_stays_on_its_route(self):
+        """Bascule E18 : `/` et `/v2/parcours` servent le parcours v2 ; l'interface precedente, inchangee, sur `/v1`."""
+        root, legacy_route = self.get("/"), self.get("/v2/parcours")
+        self.assertEqual((root[0], root[2]), (200, legacy_route[2]))
+        self.assertIn("<title>Forge-my-Project</title>", root[2][:4096])  # detection par start.py (forge_running)
+        self.assertIn('href="/v1"', root[2])
+        status, _, body = self.get("/v1")
         self.assertEqual(status, 200)
         self.assertNotIn("/v2/", body)
+        self.assertIn('<script src="/js/app.js" defer></script>', body)
+        self.assertIn('href="/"', body)  # retour vers la nouvelle interface
 
 
 class ScriptContractTests(unittest.TestCase):

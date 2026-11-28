@@ -97,7 +97,7 @@ class FirefoxFormTests(unittest.TestCase):
         # sinon la sauvegarde a la fermeture (pagehide) reecrirait le brouillon.
         self.cmd("POST", "/url", {"url": self.base + "/css/app.css"})
         self.js("localStorage.clear(); if (arguments[0]) localStorage.setItem('forge-my-project.draft.v1', arguments[0]);", draft)
-        self.cmd("POST", "/url", {"url": self.base + "/"})
+        self.cmd("POST", "/url", {"url": self.base + "/v1"})  # interface precedente depuis la bascule E18
         self.wait_ready()
 
     def wait_ready(self):

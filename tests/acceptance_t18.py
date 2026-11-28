@@ -144,7 +144,7 @@ def start_server(clone, env, log):
 
 def journey(b, check, dest):
     """Etapes 2 a 11 dans l'interface, avec verifications en ligne reelles."""
-    b.cmd("POST", "/url", {"url": BASE + "/"})
+    b.cmd("POST", "/url", {"url": BASE + "/v1"})  # interface precedente depuis la bascule E18
     check.ok("1 demarrage installation propre", b.wait("return document.querySelectorAll('#profile-select option').length > 1", 30),
              "formulaire charge, 6 profils predefinis attendus : %s options" % b.js("return document.querySelectorAll('#profile-select option').length"))
     # 3. Profil puis personnalisation ; 2. description libre.
