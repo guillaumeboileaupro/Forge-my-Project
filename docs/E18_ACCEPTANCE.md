@@ -76,4 +76,10 @@ Orca est installé sur le poste du propriétaire ; aucun lecteur d'écran n'est 
 
 ## Bascule (après approbation uniquement)
 
-Proposition, non appliquée : `/` sert le parcours v2 ; l'interface actuelle reste disponible sur une route dédiée pendant au moins une version mineure ; `/legacy` inchangé ; le brouillon est déjà partagé (même clé). La bascule est une PR distincte, ouverte seulement après l'approbation des captures et de la checklist, avec une entrée « Modifie » au changelog (v2.0.0, docs/RELEASES.md).
+Préparée le 28/11/2026 à la demande du propriétaire, avant la checklist Orca, dans une PR distincte qui n'est fusionnée qu'après sa validation :
+- `/` sert le parcours v2 (titre `Forge-my-Project`, reconnu par `start.py`) ; `/v2/parcours` reste un alias ;
+- l'interface précédente, inchangée, reste sur `/v1` pendant au moins une version mineure, avec un lien vers la nouvelle ; `/legacy` inchangé ;
+- le brouillon, les profils, l'export JSON et l'API locale ne changent pas (même clé, mêmes endpoints) ;
+- entrée « Modifie » au changelog (v2.0.0, docs/RELEASES.md), avec la migration des favoris.
+
+Preuves : `test_root_serves_the_v2_journey_and_v1_stays_on_its_route` (routes, titre, liens), `test_root_opens_the_v2_journey_and_links_both_ways` (Firefox) ; tests v1 rejoués sur `/v1`.

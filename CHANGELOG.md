@@ -31,6 +31,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 - Parcours v2 : un brouillon sans type de projet choisi n'est plus rejete au rechargement ; la verification en ligne peut etre relancee apres un echec ; la couche coloree de l'editeur garde la largeur du document entier, le texte reste sous le curseur apres un defilement horizontal (revues des PR #53 et #45).
 - Parcours v2 : logo invisible (image bloquee par la CSP, desormais en SVG inline), contraste du sous-titre en theme sombre, barres de defilement claires en theme sombre, champ focalise masque par la barre d'actions collante a 360 px, cibles de 32 px relevees a 36/44 px, et editeur sous le budget de 100 ms sur un fichier de 2 000 lignes (rendu des seules lignes visibles, remplacement en une copie) (E18a).
 
+### Modifie
+- Bascule de l'interface (MAJEUR, v2.0.0) : `/` sert le nouveau parcours (coque, atelier, parite complete) ; l'interface precedente reste disponible sur `/v1` pendant la transition et `/v2/parcours` reste un alias. Migration : remplacer les favoris de `/` par `/v1` pour conserver l'ancienne interface ; le brouillon, les profils, l'export JSON et l'API locale sont inchanges (E18).
+
 ## [1.1.0] - 2026-11-19
 
 Tag `v1.1.0` sur le commit de release de main. Jalon v1.1.0 de docs/RELEASES.md (E07, E08, E09), avec E06 en plus.
