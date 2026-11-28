@@ -17,7 +17,7 @@ Statuts : **PASS** = vérifié par un test automatisé exécuté en CI ; **EN AT
 | Contrastes | Chaque texte visible, deux thèmes, 4,5:1 ou 3:1 (E18a) | PASS |
 | Budgets mesurés | Lignes `E18A-BUDGET` du journal CI ; dernières valeurs locales : premier rendu 144 ms, aperçu 404 ms, interactions ≤ 66 ms | PASS (machine de référence à fixer) |
 | Captures approuvées | 30 captures du 26/11/2026, approuvées par le propriétaire le 28/11/2026 | PASS (approbation du propriétaire) |
-| Lecteur d'écran | Checklist Orca ci-dessous | EN ATTENTE |
+| Lecteur d'écran | Pré-audit automatique (noms accessibles calculés par Firefox, références ARIA, identifiants uniques ; `tests/test_e2e_a11y_firefox.py`) : PASS. Checklist Orca ci-dessous | EN ATTENTE (Orca) |
 | CI verte | Dernières exécutions de `main` | PASS |
 | Absence de P0/P1 | Revue indépendante non faite (auto-revues seulement) ; remarques P1 des revues automatiques traitées (PR #55) ou non applicables (commits inexistants ou historiques) | À FAIRE |
 
@@ -57,7 +57,7 @@ Approuvées par le propriétaire le 28/11/2026, sans défaut signalé. Toute mod
 
 ## Checklist lecteur d'écran (Orca, Firefox)
 
-Orca est installé sur le poste du propriétaire ; aucun lecteur d'écran n'est disponible en CI. Lancer `python3 server.py`, ouvrir `/v2/parcours` dans Firefox, activer Orca (`Super+Alt+S`) et cocher chaque point. Un point en échec est noté avec l'annonce entendue.
+Orca est installé sur le poste du propriétaire ; aucun lecteur d'écran n'est disponible en CI. Le pré-audit automatique vérifie déjà, dans sept états du parcours (questionnaire, plan, atelier avec recherche, profils et protection ouverts, validation et comparaison, palette, skills), que chaque contrôle visible a un nom accessible et qu'aucune référence ARIA n'est cassée ; la checklist vérifie ce qu'il ne voit pas (annonces, ordre, comportement). Lancer `python3 server.py`, ouvrir `/v2/parcours` dans Firefox, activer Orca (`Super+Alt+S`) et cocher chaque point. Un point en échec est noté avec l'annonce entendue.
 
 1. Le titre de la page et le lien « Aller au questionnaire » sont annoncés ; le lien amène au questionnaire.
 2. Les boutons du rail annoncent leur nom (« Panneau Étapes »…) et leur état pressé.
