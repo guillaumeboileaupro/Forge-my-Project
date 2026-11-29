@@ -4,6 +4,8 @@ Statut: **IDEE / BACKLOG LONG TERME**. Aucune implementation autorisee par ce do
 
 ## LT-01 - Extension Visual Studio Code
 
+**Activee le 29/11/2026** par le proprietaire : suivi dans [TODO.md](TODO.md) (section LT-01), cadrage dans [docs/LT01_VSCODE_SCOPING.md](docs/LT01_VSCODE_SCOPING.md).
+
 ### Opportunite
 
 Fournir Forge-my-Project dans VS Code pour initialiser directement un workspace, sans ouvrir le navigateur autonome, tout en conservant l'application Linux.
