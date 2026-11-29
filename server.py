@@ -3,8 +3,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from generator import generate, validate
 from forge import web
+import argparse
+import hmac
 import json
+import os
 import re
+import sys
 
 ROOT = Path(__file__).parent
 STATIC = {
@@ -34,6 +38,13 @@ STATIC = {
     "/v2/protection.js": (ROOT / "ui" / "v2" / "protection.js", "text/javascript; charset=utf-8"),
     "/v2/tokens.css": (ROOT / "docs" / "design-system" / "tokens.css", "text/css; charset=utf-8"),
 }
+# LT01-02 : contrat de l'API locale, incremente a toute modification incompatible d'un endpoint ou d'un format.
+CONTRACT_VERSION = 1
+# Jeton de session facultatif (extension VS Code) : s'il est defini, toute requete locale qui lit des donnees
+# personnelles ou modifie un etat doit porter `X-Forge-Token` identique. Non defini : comportement inchange.
+TOKEN_ENV = "FORGE_SESSION_TOKEN"
+TOKEN_HEADER = "X-Forge-Token"
+TOKEN_MIN_LENGTH = 32
 LOCAL_HOST = re.compile(r"^(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?$")
 LOCAL_ORIGIN = re.compile(r"^http://(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?$")
 LEGACY_LIMIT = 16384
@@ -74,6 +85,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/api/catalog":
             return self.reply(*web.catalog_payload())
+        if self.path == "/api/version":  # sans donnee : permet a un client de verifier le contrat avant tout appel
+            return self.reply(200, json.dumps({"ok": True, "contract": CONTRACT_VERSION}).encode("utf-8"),
+                              "application/json; charset=utf-8")
         if self.path == "/api/profiles":  # donnees locales : controle Host contre le rebinding DNS
             return self.safe_reply(web.profiles_payload) if self.local_request() else None
         resource = STATIC.get(self.path)
@@ -99,6 +113,11 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         if origin is not None and not LOCAL_ORIGIN.fullmatch(origin):
             self.reply(403, b"Origine interdite")
+            return False
+        token = session_token()
+        if token is not None and not hmac.compare_digest(self.headers.get(TOKEN_HEADER, "").encode("utf-8"),
+                                                         token.encode("utf-8")):
+            self.reply(403, b"Jeton de session requis")
             return False
         return True
 
@@ -150,6 +169,32 @@ class Handler(BaseHTTPRequestHandler):
             self.safe_reply(web.profile_delete_payload, match.group(1))
 
 
+def session_token():
+    """Jeton de session de l'environnement, ou None s'il n'est pas defini."""
+    token = os.environ.get(TOKEN_ENV)
+    return token if token else None
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Serveur local de Forge-my-Project (127.0.0.1 uniquement).")
+    parser.add_argument("--port", type=int, default=8765, help="port d'ecoute (defaut 8765, 0 = port libre choisi par le systeme)")
+    args = parser.parse_args(argv)
+    if not 0 <= args.port <= 65535:
+        parser.error("--port doit etre entre 0 et 65535")
+    token = session_token()
+    if token is not None and len(token) < TOKEN_MIN_LENGTH:
+        parser.error("%s doit contenir au moins %d caracteres" % (TOKEN_ENV, TOKEN_MIN_LENGTH))
+    httpd = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    # Premiere ligne de sortie : adresse reelle (port choisi compris), lue par les clients qui lancent le serveur.
+    print("http://127.0.0.1:%d" % httpd.server_address[1], flush=True)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+    return 0
+
+
 if __name__ == "__main__":
-    print("http://127.0.0.1:8765")
-    ThreadingHTTPServer(("127.0.0.1", 8765), Handler).serve_forever()
+    sys.exit(main())

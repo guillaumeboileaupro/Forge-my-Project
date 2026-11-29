@@ -11,7 +11,9 @@ Statut: contrats de transition etablis par T02. Ils preservent le prototype T01 
 Le contrat de présentation et d'état de la future interface v2 est défini par [UI_V2_CONTRACTS.md](UI_V2_CONTRACTS.md). Il complète ces frontières sans remplacer les API existantes; E15 et E16 doivent le respecter jusqu'à la validation finale E18.
 
 ## Interface utilisateur -> serveur
-- `GET /` retourne le formulaire hybride `ui/index.html` (moteur `forge/`); `GET /legacy` retourne le formulaire historique `ui/legacy.html`. Seuls les assets connus sont servis: `/css/app.css`, `/js/app.js`, `/js/legacy.js`.
+- `GET /` retourne le parcours v2 depuis E18 (`ui/v2/journey.html`), `GET /v1` le formulaire hybride `ui/index.html` (moteur `forge/`); `GET /legacy` retourne le formulaire historique `ui/legacy.html`. Seuls les assets connus sont servis: `/css/app.css`, `/js/app.js`, `/js/legacy.js`.
+- LT01-02 : `GET /api/version` retourne `{"ok": true, "contract": 1}` sans donnee ni controle ; `contract` est incremente a toute modification incompatible d'un endpoint ou d'un format. Un client (extension VS Code) le verifie avant tout appel.
+- LT01-02 : jeton de session facultatif. Si la variable `FORGE_SESSION_TOKEN` (32 caracteres au moins, sinon refus de demarrer) est definie au lancement du serveur, toute requete soumise aux controles locaux (`POST`, `PUT`, `DELETE`, `GET /api/profiles`) doit porter l'en-tete `X-Forge-Token` identique (comparaison a temps constant), sinon 403 « Jeton de session requis ». Le jeton s'ajoute aux controles `Host`/`Origin`, ne les remplace pas. Pages, assets, `/api/catalog` et `/api/version` restent sans jeton. Non defini : comportement inchange (application web).
 - `GET /api/catalog` retourne categories, technologies, agents, types de projet, niveaux de securite, options et serveurs MCP proposes (`mcp_servers` : besoin, pertinence, provenance, licence, execution, variable du jeton, permissions) (lecture seule). E13 : chaque technologie porte `source` (`forge` ou `local`) et `local` decrit le catalogue personnel (`directory`, `technologies`, `rules`) ; un catalogue personnel invalide renvoie 422 `{ok: false, error}` sans chargement partiel. CLI : `python3 -m forge local-catalog` valide ce catalogue (code 0, ou 2 avec l'erreur).
 - `POST /api/plan` accepte `{"config": <schema moteur v1>, "verify": bool, "skills": bool}` (1 a 65 536 octets, `Host` et `Origin` loopback) et retourne diagnostics, rapports, contenu des fichiers et `architecture` (source, suggestion des regles locales).
 - `POST /api/files/validate` accepte en plus `"files": {<chemin>: <texte>}` (2 500 000 octets de requete maximum). Le serveur regenere le plan et exige exactement les memes chemins, des textes UTF-8 sans NUL, 256 Kio maximum par fichier et 2 Mio au total. Il retourne la liste des chemins modifies; aucune ecriture n'a lieu.
@@ -65,7 +67,7 @@ Le contrat de présentation et d'état de la future interface v2 est défini par
 - Guide utilisateur, sauvegarde et restauration: docs/LOCAL_WRITE.md.
 
 ## Points d'entree compatibles
-- `python3 server.py` et `http://127.0.0.1:8765`.
+- `python3 server.py` et `http://127.0.0.1:8765`. LT01-02 : `--port N` (0 = port libre choisi par le systeme) ; la premiere ligne de sortie est toujours l'adresse reelle `http://127.0.0.1:<port>`.
 - Imports historiques: `from generator import OPTIONS, validate, build, generate, skill`.
 - Commandes de test generees: unittest pour Python et `npm test` pour JavaScript.
 - Contrat ZIP et contenu des 64 configurations historiques inchanges apres T02.
