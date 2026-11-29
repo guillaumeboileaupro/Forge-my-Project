@@ -17,7 +17,7 @@ function sandbox(t) {
   return dir;
 }
 
-test('starts the engine on a free loopback port with a session token and the workspace as write root', async t => {
+test('starts the engine on a free loopback port with a session token, the workspace parent as write root', async t => {
   const workspace = sandbox(t);
   const lines = [];
   const engine = await start({python: PYTHON, engineRoot: REPO, workspace, log: line => lines.push(line)});
@@ -26,11 +26,12 @@ test('starts the engine on a free loopback port with a session token and the wor
   assert.equal(engine.token.length, 64);
   const version = await engine.request('GET', '/api/version');
   assert.deepEqual(version.body, {ok: true, contract: CONTRACT});
-  // Racine d'ecriture : le workspace, jamais le depot du moteur.
+  // Racine d'ecriture : le parent du workspace (le moteur refuse la racine elle-meme comme destination).
   const browse = await engine.request('POST', '/api/destination/browse', {});
   assert.equal(browse.status, 200);
-  assert.equal(browse.body.root, fs.realpathSync(workspace));
-  assert.ok(lines.some(line => line.includes('Moteur démarré')));
+  assert.equal(browse.body.root, path.dirname(fs.realpathSync(workspace)));
+  assert.equal(engine.workspace, fs.realpathSync(workspace));
+  assert.ok(lines.some(line => line.includes('destination imposée')));
 });
 
 test('the session token is required by the engine started by the extension', async t => {
@@ -86,4 +87,5 @@ test('missing or old Python, missing engine and missing workspace are explicit e
   assert.throws(() => checkEngineRoot(dir), /Moteur Forge introuvable/);
   assert.throws(() => checkEngineRoot(''), /non configuré/);
   await assert.rejects(start({python: PYTHON, engineRoot: REPO, workspace: path.join(dir, 'absent')}), /Aucun dossier de workspace/);
+  await assert.rejects(start({python: PYTHON, engineRoot: REPO, workspace: '/'}), /racine du système/);
 });

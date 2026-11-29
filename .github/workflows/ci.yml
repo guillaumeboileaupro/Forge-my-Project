@@ -19,6 +19,8 @@ jobs:
       - name: Unit tests
         run: python3 -m unittest discover -s tests -v
       - name: VS Code extension tests (Node, no npm dependency)
+        env:
+          FORGE_TEST_WRITE_DIR: ${{ runner.temp }}
         run: node --version && node --test vscode/test/*.test.js
       - name: Browser E2E (Firefox headless)
         env:

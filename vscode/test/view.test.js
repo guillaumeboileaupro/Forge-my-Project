@@ -66,7 +66,7 @@ test('the bridge relays only the read routes, with the engine started on demand'
   const log = [];
   let starts = 0;
   const getEngine = async () => { starts += 1; return fakeEngine(log); };
-  assert.deepEqual(Object.keys(ROUTES).sort(), ['answers', 'catalog', 'plan', 'profiles']);
+  assert.deepEqual(Object.keys(ROUTES).sort(), ['answers', 'apply', 'catalog', 'compare', 'plan', 'profiles', 'validate']);
   const ok = await handle({type: 'request', id: 1, route: 'plan', body: {config: {}}}, getEngine);
   assert.deepEqual(ok, {type: 'reply', id: 1, ok: true, status: 200, body: {ok: true}});
   assert.deepEqual(log, [['POST', '/api/plan', {config: {}}]]);
@@ -81,6 +81,40 @@ test('the bridge relays only the read routes, with the engine started on demand'
   }
   assert.equal(starts, 1);
   assert.equal(log.length, 1);
+});
+
+test('compare and apply always target the workspace, never a destination chosen by the view', async () => {
+  const log = [];
+  const getEngine = async () => fakeEngine(log);
+  const options = {workspace: () => '/espace/projet', confirm: async () => true};
+  const compared = await handle({type: 'request', id: 1, route: 'compare', body: {config: {}, files: {}}}, getEngine, options);
+  assert.equal(compared.ok, true);
+  assert.deepEqual(log.at(-1), ['POST', '/api/write/compare', {config: {}, files: {}, destination: '/espace/projet'}]);
+  const forced = await handle({type: 'request', id: 2, route: 'compare', body: {destination: '/etc'}}, getEngine, options);
+  assert.match(forced.error, /fixée par l'extension/);
+  const noWorkspace = await handle({type: 'request', id: 3, route: 'compare', body: {}}, getEngine, {workspace: () => ''});
+  assert.match(noWorkspace.error, /Aucun dossier de workspace/);
+  assert.equal(log.length, 1);
+});
+
+test('apply needs confirm in the request and the modal confirmation of VS Code', async () => {
+  const log = [];
+  const getEngine = async () => fakeEngine(log);
+  const body = {config: {}, files: {'a.txt': 'x'}, token: 't', decisions: {}, confirm: true};
+  const asked = [];
+  const confirm = answer => async request => { asked.push(request); return answer; };
+  const refused = await handle({type: 'request', id: 1, route: 'apply', body}, getEngine, {workspace: () => '/w', confirm: confirm(false)});
+  assert.deepEqual([refused.ok, refused.cancelled], [false, true]);
+  assert.equal(asked[0].destination, '/w'); // la confirmation voit la destination reelle
+  const unconfirmed = await handle({type: 'request', id: 2, route: 'apply', body: Object.assign({}, body, {confirm: false})},
+    getEngine, {workspace: () => '/w', confirm: confirm(true)});
+  assert.equal(unconfirmed.cancelled, true);
+  const missingDialog = await handle({type: 'request', id: 3, route: 'apply', body}, getEngine, {workspace: () => '/w'});
+  assert.equal(missingDialog.cancelled, true);
+  assert.equal(log.length, 0); // rien n'atteint le moteur sans double confirmation
+  const accepted = await handle({type: 'request', id: 4, route: 'apply', body}, getEngine, {workspace: () => '/w', confirm: confirm(true)});
+  assert.equal(accepted.ok, true);
+  assert.deepEqual(log, [['POST', '/api/write/apply', Object.assign({}, body, {destination: '/w'})]]);
 });
 
 test('an engine failure becomes a readable reply', async () => {

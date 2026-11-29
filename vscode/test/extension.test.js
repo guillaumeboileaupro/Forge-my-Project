@@ -20,6 +20,7 @@ function fakeVscode(workspace, settings) {
     commands: {registerCommand: (id, run) => { commands.set(id, run); return {dispose() {}}; },
                executeCommand: id => { messages.push(['execute', id]); }},
     Uri: {joinPath: (base, ...parts) => ({fsPath: path.join(base.fsPath, ...parts)})},
+    EventEmitter: class { constructor() { this.event = () => ({dispose() {}}); } fire() {} },
     window: {
       registerWebviewViewProvider: (id, provider) => { views.set(id, provider); return {dispose() {}}; },
       createOutputChannel: () => ({appendLine: line => output.push(line), dispose() {}}),
@@ -30,6 +31,7 @@ function fakeVscode(workspace, settings) {
       workspaceFolders: workspace ? [{uri: {fsPath: workspace}}] : [],
       getConfiguration: () => ({get: (key, fallback) => (key in settings ? settings[key] : fallback)}),
       onDidChangeWorkspaceFolders: () => ({dispose() {}}),
+      registerTextDocumentContentProvider: () => ({dispose() {}}),
     },
     commandsMap: commands, messages, output, views,
   };
