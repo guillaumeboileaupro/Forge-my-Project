@@ -102,8 +102,11 @@ class FirefoxWorkbenchTests(shell.FirefoxShellTests):
         self.check('input[name="q-agent"][value="claude"]')
         self.wait("return !window.forgeJourney.state.plan.graph.files.some(f => f.path === 'CLAUDE.md')"
                   " && window.forgeJourney.state.validation === 'valid'")
-        self.assertEqual([t[0] for t in self.js(TABS)], ["README.md"])
+        self.assertEqual(self.js(TABS), [["README.md", "false", 0]])  # aucun onglet actif, toujours un arret de tabulation
         self.assertIsNone(self.js("return window.forgeJourney.editor.path()"))
+        self.js("document.querySelector('[data-hide=\"editor\"]').focus()")  # controle precedant la liste d'onglets
+        self.keys(acceptance.TAB)
+        self.assertEqual(self.active("el.dataset.path"), "README.md")
         self.assert_no_errors()
 
     # --- Panneaux de l'atelier ------------------------------------------------------------

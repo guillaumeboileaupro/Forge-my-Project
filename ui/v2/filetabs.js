@@ -16,10 +16,11 @@
 
     function render() {
       list.hidden = state.tabs.length === 0;
+      // Toujours un arret de tabulation : l'onglet actif, sinon le premier (aucune selection apres un nouveau plan).
+      const stop = find(state.active) || state.tabs[0];
       for (const tab of state.tabs) {
-        const on = tab.path === state.active;
-        tab.node.setAttribute('aria-selected', String(on));
-        tab.node.tabIndex = on ? 0 : -1;
+        tab.node.setAttribute('aria-selected', String(tab.path === state.active));
+        tab.node.tabIndex = tab === stop ? 0 : -1;
       }
       const active = find(state.active);
       if (active) panel.setAttribute('aria-labelledby', active.node.id);

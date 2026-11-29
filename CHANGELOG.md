@@ -27,6 +27,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 - Analyse de l'image conteneur avec Trivy 0.76.2 (empreinte verifiee) des projets Docker des qu'un Dockerfile existe, bloquante en `high`/`critical` (`medium` en hardened), sans ignorer les vulnerabilites non corrigees ; NON VERIFIE sans Dockerfile (E10).
 
 ### Corrige
+- Revue independante (aucun P0/P1) : les onglets de fichiers restent atteignables au clavier quand aucun n'est actif ; une reponse d'apercu envoyee avant la derniere saisie n'est plus appliquee ; le nettoyage des worktrees conserve ceux qui ont des fichiers assume-unchanged ou skip-worktree, dont les modifications echappent a `git status` (E18).
 - Parcours v2 : heure de la sauvegarde automatique affichee au format francais (24 h) quelle que soit la langue du navigateur.
 - Nettoyage des worktrees : un worktree hors de la racine du depot n'est retire que si son chemin exact est autorise (`--allow-external`), et chaque candidat est reinspecte juste avant sa suppression (HEAD, branche, verrou, operation, fichiers y compris ignores) ; un fichier `.env` cree apres l'inspection n'est plus supprime (revue de la PR #47).
 - Parcours v2 : un brouillon sans type de projet choisi n'est plus rejete au rechargement ; la verification en ligne peut etre relancee apres un echec ; la couche coloree de l'editeur garde la largeur du document entier, le texte reste sous le curseur apres un defilement horizontal (revues des PR #53 et #45).
