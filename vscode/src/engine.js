@@ -102,7 +102,7 @@ async function start(options) {
       if (newline < 0) return;
       clearTimeout(timer);
       child.removeAllListeners('exit');
-      const match = ADDRESS.exec(buffer.slice(0, newline).trim());
+      const match = buffer.slice(0, newline).trim().match(ADDRESS);
       if (!match) { fail(`Adresse du moteur illisible : ${buffer.slice(0, newline).trim().slice(0, 80)}`); return; }
       resolve(Number(match[1]));
     });

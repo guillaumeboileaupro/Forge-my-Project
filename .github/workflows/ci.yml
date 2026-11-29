@@ -19,7 +19,7 @@ jobs:
       - name: Unit tests
         run: python3 -m unittest discover -s tests -v
       - name: VS Code extension tests (Node, no npm dependency)
-        run: node --version && node --test vscode/test/
+        run: node --version && node --test vscode/test/*.test.js
       - name: Browser E2E (Firefox headless)
         env:
           FORGE_E2E: '1'
