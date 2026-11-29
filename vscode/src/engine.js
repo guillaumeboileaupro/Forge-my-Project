@@ -1,8 +1,9 @@
 // @ts-check
 'use strict';
 // Moteur Forge-my-Project lance par l'extension (LT01-03, option C du cadrage docs/LT01_VSCODE_SCOPING.md) :
-// serveur local `server.py` en processus enfant, port libre en loopback, jeton de session aleatoire,
-// racine d'ecriture limitee au workspace. Aucun import de `vscode` : module teste avec Node seul.
+// serveur local `server.py` en processus enfant, port libre en loopback, jeton de session aleatoire.
+// Le moteur refuse d'ecrire a la racine autorisee elle-meme : la racine est le dossier parent du workspace, et la
+// passerelle (bridge.js) impose le workspace comme seule destination. Aucun import de `vscode` : teste avec Node.
 
 const {spawn, execFile} = require('node:child_process');
 const crypto = require('node:crypto');
@@ -80,11 +81,14 @@ async function start(options) {
   if (!options.workspace || !fs.statSync(options.workspace, {throwIfNoEntry: false})?.isDirectory()) {
     throw new EngineError('Aucun dossier de workspace ouvert : ouvrir un dossier avant de lancer Forge.');
   }
+  const workspace = fs.realpathSync(options.workspace);
+  const writeRoot = path.dirname(workspace);
+  if (writeRoot === workspace) throw new EngineError('Workspace à la racine du système : ouvrir un sous-dossier.');
   await checkPython(options.python);
   const token = crypto.randomBytes(32).toString('hex');
   const child = spawn(options.python, [path.join(engineRoot, 'server.py'), '--port', '0'], {
     cwd: engineRoot,
-    env: Object.assign({}, process.env, {FORGE_SESSION_TOKEN: token, FORGE_WRITE_ROOT: path.resolve(options.workspace)}),
+    env: Object.assign({}, process.env, {FORGE_SESSION_TOKEN: token, FORGE_WRITE_ROOT: writeRoot}),
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   child.stderr.setEncoding('utf8');
@@ -117,7 +121,8 @@ async function start(options) {
     await engine.stop();
     throw error instanceof EngineError ? error : new EngineError(`Moteur injoignable : ${error.message}`);
   }
-  log(`Moteur démarré sur 127.0.0.1:${port} (contrat ${CONTRACT}), écriture limitée à ${path.resolve(options.workspace)}`);
+  engine.workspace = workspace;
+  log(`Moteur démarré sur 127.0.0.1:${port} (contrat ${CONTRACT}), destination imposée : ${workspace}`);
   return engine;
 }
 
@@ -128,6 +133,8 @@ class Engine {
     this.port = port;
     this.token = token;
     this.log = log;
+    /** @type {string} workspace reel (liens resolus), seule destination relayee par la passerelle */
+    this.workspace = '';
     this.exited = new Promise(resolve => child.once('exit', code => resolve(code)));
   }
 

@@ -2,7 +2,7 @@
 
 Extension privée, Linux, installée par fichier VSIX (cadrage : `docs/LT01_VSCODE_SCOPING.md`). Aucune dépendance npm.
 
-Elle lance le moteur local (`server.py`) en processus enfant : port libre en loopback, jeton de session aléatoire (`FORGE_SESSION_TOKEN`), écriture limitée au dossier du workspace (`FORGE_WRITE_ROOT`), contrat de l'API vérifié au démarrage. Le moteur s'arrête avec VS Code ou au changement de workspace.
+Elle lance le moteur local (`server.py`) en processus enfant : port libre en loopback, jeton de session aléatoire (`FORGE_SESSION_TOKEN`), contrat de l'API vérifié au démarrage. La racine d'écriture du moteur (`FORGE_WRITE_ROOT`) est le dossier parent du workspace, car le moteur refuse la racine elle-même comme destination ; l'extension impose le workspace comme seule destination. Le moteur s'arrête avec VS Code ou au changement de workspace.
 
 Vue latérale « Forge-my-Project » (barre d'activité) : questionnaire compact (profil, nom, type, technologies avec prérequis et versions, agents, sécurité, serveurs MCP), aperçu du plan recalculé après la saisie, diagnostics et liste des fichiers prévus. Les réponses sont conservées dans l'état de la vue. La vue intégrée n'a aucun accès réseau : elle passe par l'extension, qui ne relaie que les routes en lecture (`catalog`, `plan`, `profiles`, `answers`). Chaque fichier prévu s'ouvre en aperçu dans un éditeur en lecture seule.
 

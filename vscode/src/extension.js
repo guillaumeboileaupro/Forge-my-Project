@@ -78,7 +78,7 @@ function activate(context) {
   const previews = preview.register(vscode, workspaceFolder);
   context.subscriptions.push(output, previews.provider,
     vscode.window.registerWebviewViewProvider(VIEW_ID, new ForgePanel(context, () => startEngine(context, output), {
-      workspace: workspaceFolder,
+      workspace: () => (engine && engine.workspace) || workspaceFolder(), // chemin reel, liens resolus
       confirm: body => confirmWrite(body),
       preview: message => previews.handle(message),
     })),
