@@ -21,6 +21,12 @@
   let assessment = null; // controles NON VERIFIE a confirmer
   let decisions = {};
   let busy = false;
+  // LT01-06 : options en ligne appliquees au plan courant (null = hors ligne), skills candidats et controles.
+  let online = null;
+  let candidates = [];
+  let skillDecisions = {};
+  let skillChecks = {};
+  let skillsBusy = false;
   const pending = new Map();
   let sequence = 0;
   let catalog = null;
@@ -154,8 +160,9 @@
         el('p', {id: 'validation', role: 'status', 'data-state': 'idle'}),
         el('ul', {id: 'diagnostics', 'aria-label': 'Diagnostics'}),
         el('details', {id: 'files-box'}, el('summary', {id: 'files-summary', text: 'Fichiers prévus'}), el('ul', {id: 'files'}))),
-      writeSection());
-    if (plan) { renderFiles(); renderAssessment(); }
+      onlineSection(), skillsSection(), writeSection(), protectionSection());
+    if (plan) { renderFiles(); renderAssessment(); renderOnline(); }
+    renderSkills();
     updateWrite();
     if (focused) {
       const again = document.getElementById(focused);
@@ -202,6 +209,11 @@
     if (!compare || !apply) return;
     const ready = Boolean(plan) && document.getElementById('validation').dataset.state === 'valid';
     compare.disabled = busy || !ready || blocking() || !acknowledged();
+    const run = document.getElementById('online-run');
+    if (run) {
+      const asked = document.getElementById('net-verify').checked || document.getElementById('net-skills').checked;
+      run.disabled = busy || Model.missing(catalog, answers).length > 0 || !asked;
+    }
     const pending = comparison ? comparison.entries.filter(e => e.status === 'conflict' && !decisions[e.path]).length : 0;
     apply.disabled = busy || !comparison || pending > 0 || comparison.summary.blocked > 0 || !comparison.destination.writable || !acknowledged();
   }
@@ -238,19 +250,209 @@
     return Object.assign({}, plan.contents);
   }
 
+  const flags = () => ({verify: Boolean(online && online.verify), skills: Boolean(online && online.skills)});
+
+  // --- Controles en ligne (LT01-06) --------------------------------------------------
+  function onlineSection() {
+    const verify = el('input', {type: 'checkbox', id: 'net-verify'});
+    const skills = el('input', {type: 'checkbox', id: 'net-skills'});
+    const run = el('button', {type: 'button', id: 'online-run', text: 'Vérifier en ligne'});
+    run.addEventListener('click', () => {
+      clearTimeout(timer);
+      requestPlan({verify: verify.checked, skills: skills.checked});
+    });
+    for (const box of [verify, skills]) box.addEventListener('change', updateWrite);
+    return el('section', {'aria-labelledby': 'h-online'}, el('h2', {id: 'h-online', text: 'Contrôles en ligne'}),
+      el('p', {class: 'hint', text: 'Facultatifs et explicites : aucune requête réseau sans ce bouton.'}),
+      el('label', {class: 'choice', for: 'net-verify'}, verify, ' Packages, versions, vulnérabilités et serveurs MCP (PyPI, npm, OSV, registre MCP)'),
+      el('label', {class: 'choice', for: 'net-skills'}, skills, ' Récupérer les skills (my-skills et skills approuvés, GitHub)'),
+      run, el('p', {id: 'online-mode', class: 'hint'}), el('ul', {id: 'online-report', 'aria-label': 'Résultats des contrôles'}));
+  }
+
+  function renderOnline() {
+    const mode = document.getElementById('online-mode');
+    const report = document.getElementById('online-report');
+    if (!mode || !plan) return;
+    mode.textContent = online ? `Plan vérifié en ligne (${[online.verify && 'packages et registres', online.skills && 'skills'].filter(Boolean).join(', ')}).`
+      : 'Plan calculé hors ligne : les sources tierces restent NON VERIFIE.';
+    const checks = plan.verification || plan.api || [];
+    report.replaceChildren(...checks.map(item => el('li', {class: item.status === 'FAIL' ? 'diag-error' : item.status === 'PASS' ? '' : 'diag-warning'},
+      el('strong', {text: item.status}), ` ${item.kind ? `${item.kind} ` : ''}${item.subject} : ${item.message}`)));
+  }
+
+  // --- Skills externes (LT01-06) -----------------------------------------------------
+  function skillsSection() {
+    const search = el('button', {type: 'button', id: 'skills-search', text: 'Rechercher des skills (GitHub)'});
+    search.addEventListener('click', () => findSkills(false));
+    const refresh = el('button', {type: 'button', id: 'skills-refresh', text: 'Relancer sans le cache'});
+    refresh.addEventListener('click', () => findSkills(true));
+    const verify = el('button', {type: 'button', id: 'skills-verify', text: 'Vérifier les approbations (GitHub)'});
+    verify.addEventListener('click', verifySkills);
+    return el('section', {'aria-labelledby': 'h-skills'}, el('h2', {id: 'h-skills', text: 'Skills externes'}),
+      el('p', {class: 'hint', text: "Aucun skill n'est copié sans votre approbation ; scripts, binaires et exécutables ne sont jamais copiés ni exécutés."}),
+      el('div', {class: 'row'}, search, refresh), el('p', {id: 'skills-status', role: 'status'}),
+      el('ul', {id: 'skills-candidates', 'aria-label': 'Skills candidats'}),
+      el('h3', {id: 'h-approved', text: 'Skills approuvés'}), el('ul', {id: 'skills-approved', 'aria-labelledby': 'h-approved'}), verify);
+  }
+
+  function setSkillsStatus(text) {
+    const node = document.getElementById('skills-status');
+    if (node) node.textContent = text;
+  }
+
+  function reviewLink(item) {
+    const where = [item.path, item.name].filter(part => part && part !== '.').join('/');
+    const href = `https://github.com/${encodeURI(item.repository)}/tree/${encodeURIComponent(item.commit)}/${encodeURI(where)}`;
+    return el('a', {href, text: `Examiner « ${item.name} » sur GitHub`});
+  }
+
+  function decideSkill(candidate, decision) {
+    const key = Model.skillKey(candidate);
+    if (decision === 'approved') {
+      const clash = answers.external_skills.find(item => item.name === candidate.name && Model.skillKey(item) !== key);
+      if (clash) { setSkillsStatus(`Un skill « ${candidate.name} » est déjà approuvé (${clash.repository}) : retirer d'abord cette approbation.`); return; }
+      const approval = Model.approval(candidate.approval);
+      if (!approval) { setSkillsStatus('Approbation illisible : relancer la recherche.'); return; }
+      answers.external_skills = [...answers.external_skills, approval];
+      skillChecks[key] = 'approuvé dans cette session';
+    } else {
+      answers.external_skills = answers.external_skills.filter(item => Model.skillKey(item) !== key);
+      delete skillChecks[key];
+    }
+    skillDecisions[key] = decision;
+    setSkillsStatus(`Skill « ${candidate.name} » ${decision === 'approved' ? 'approuvé' : 'refusé : il ne sera pas copié'}.`);
+    renderSkills();
+    changed(false);
+  }
+
+  function renderSkills() {
+    const list = document.getElementById('skills-candidates');
+    if (!list) return;
+    list.replaceChildren(...candidates.map((candidate, index) => {
+      const key = Model.skillKey(candidate);
+      const decision = answers.external_skills.some(item => Model.skillKey(item) === key) ? 'approved' : skillDecisions[key];
+      const approve = el('button', {type: 'button', 'data-action': 'approve', text: 'Approuver', 'aria-label': `Approuver ${candidate.name}`,
+                                    disabled: decision === 'approved' || skillsBusy});
+      const refuse = el('button', {type: 'button', 'data-action': 'refuse', text: 'Refuser', 'aria-label': `Refuser ${candidate.name}`,
+                                   disabled: decision === 'refused' || skillsBusy});
+      const item = el('li', {'data-skill': candidate.name},
+        el('strong', {text: candidate.name}), ` — ${candidate.recognized ? 'source reconnue' : 'source NON reconnue'}`,
+        el('p', {class: 'hint', text: `${candidate.description || '(sans description)'} · ${candidate.repository}/${candidate.path} @ ${candidate.commit.slice(0, 12)}`
+          + ` · copiés : ${candidate.copied_files.join(', ') || 'aucun'} · ignorés : ${candidate.ignored_files.join(', ') || 'aucun'}`}),
+        reviewLink(candidate));
+      if (!candidate.recognized && decision !== 'approved') {
+        // Pas de boite de dialogue dans une vue integree : l'examen est confirme par une case explicite.
+        const reviewed = el('input', {type: 'checkbox', id: `reviewed-${index}`});
+        approve.disabled = true;
+        reviewed.addEventListener('change', () => { approve.disabled = !reviewed.checked || skillsBusy; });
+        item.append(el('label', {class: 'choice', for: reviewed.id}, reviewed, " J'ai examiné tout le contenu de ce skill"));
+      }
+      approve.addEventListener('click', () => decideSkill(candidate, 'approved'));
+      refuse.addEventListener('click', () => decideSkill(candidate, 'refused'));
+      item.append(el('div', {class: 'row'}, approve, refuse),
+        el('p', {class: 'hint decision', text: decision === 'approved' ? 'Approuvé' : decision === 'refused' ? 'Refusé' : 'En attente de décision'}));
+      return item;
+    }));
+    document.getElementById('skills-approved').replaceChildren(...answers.external_skills.map(approval => {
+      const key = Model.skillKey(approval);
+      const withdraw = el('button', {type: 'button', text: "Retirer l'approbation", 'aria-label': `Retirer l'approbation de ${approval.name}`});
+      withdraw.addEventListener('click', () => decideSkill(approval, 'refused'));
+      return el('li', {'data-approved': approval.name}, el('strong', {text: approval.name}),
+        el('span', {class: 'hint', 'data-status': skillChecks[key] || 'non vérifiée', text: ` — ${skillChecks[key] || 'non vérifiée depuis le chargement'}`}),
+        el('p', {class: 'hint mono', text: `${approval.repository}/${approval.path} @ ${approval.commit.slice(0, 12)}`}), reviewLink(approval), withdraw);
+    }));
+    document.getElementById('skills-verify').disabled = skillsBusy || !answers.external_skills.length;
+    for (const id of ['skills-search', 'skills-refresh']) document.getElementById(id).disabled = skillsBusy;
+  }
+
+  async function findSkills(refresh) {
+    if (Model.missing(catalog, answers).length) { setSkillsStatus('Compléter le questionnaire avant la recherche.'); return; }
+    skillsBusy = true;
+    renderSkills();
+    setSkillsStatus('Recherche de skills en cours (GitHub)…');
+    const reply = await call('skillsSearch', {config: Object.assign(Model.config(answers), {external_skills: []}), refresh});
+    skillsBusy = false;
+    if (!reply.ok || reply.status !== 200 || !reply.body.ok) {
+      setSkillsStatus(`Recherche impossible : ${reply.error || (reply.body && reply.body.error) || 'refusée'}`);
+    } else {
+      candidates = reply.body.candidates;
+      const cache = reply.body.cache || {};
+      setSkillsStatus(`${candidates.length} skill(s) candidat(s) : examiner puis approuver ou refuser.`
+        + (cache.hit ? ' Résultats du cache : « Relancer sans le cache » pour interroger GitHub.' : ''));
+    }
+    renderSkills();
+  }
+
+  async function verifySkills() {
+    skillsBusy = true;
+    renderSkills();
+    setSkillsStatus('Vérification des approbations (GitHub)…');
+    const reply = await call('skillsVerify', {approvals: answers.external_skills});
+    skillsBusy = false;
+    if (!reply.ok || reply.status !== 200) {
+      setSkillsStatus(`Vérification impossible : ${reply.error || (reply.body && reply.body.error) || 'refusée'}`);
+    } else {
+      for (const check of reply.body.checks) skillChecks[Model.skillKey(check)] = check.status;
+      setSkillsStatus(reply.body.ok ? 'Approbations vérifiées : contenus inchangés.'
+        : "Au moins une approbation n'est pas vérifiée ou le skill a changé : retirer ou examiner à nouveau.");
+    }
+    renderSkills();
+  }
+
+  // --- Protection de branche GitHub (LT01-06) ----------------------------------------
+  function protectionSection() {
+    const repository = el('input', {type: 'text', id: 'gh-repository', autocomplete: 'off', spellcheck: 'false', placeholder: 'organisation/projet'});
+    const branch = el('input', {type: 'text', id: 'gh-branch', autocomplete: 'off', spellcheck: 'false', value: 'main'});
+    const prepare = el('button', {type: 'button', id: 'gh-prepare', text: 'Vérifier et préparer la commande'});
+    const command = el('textarea', {id: 'gh-command', rows: 8, readonly: true, spellcheck: 'false', 'aria-label': 'Commande à relire puis exécuter manuellement'});
+    const copy = el('button', {type: 'button', id: 'gh-copy', text: 'Copier la commande', disabled: true});
+    const summary = el('ul', {id: 'gh-summary'});
+    const status = el('p', {id: 'gh-status', role: 'status'});
+    prepare.addEventListener('click', async () => {
+      prepare.disabled = true;
+      command.value = '';
+      copy.disabled = true;
+      summary.replaceChildren();
+      status.textContent = 'Inspection GitHub en lecture seule…';
+      const reply = await call('protection', {repository: repository.value.trim(), branch: branch.value.trim()});
+      prepare.disabled = false;
+      const body = reply.body || {};
+      if (!reply.ok || reply.status !== 200 || !body.ok) {
+        status.textContent = `Protection de branche non préparée : ${reply.error || body.error || 'inspection impossible'}`;
+        return;
+      }
+      summary.replaceChildren(
+        el('li', {text: `${body.repository} — ${body.branch} — tête ${body.head_sha}`}),
+        el('li', {text: `Permission requise : ${body.required_permission} (${body.can_apply ? 'observée' : 'NON observée'})`}),
+        el('li', {text: `Contrôles obligatoires proposés : ${body.required_checks.join(', ') || 'aucun'}`}),
+        ...body.warnings.map(text => el('li', {class: 'diag-warning', text})));
+      command.value = body.command || '';
+      copy.disabled = !body.command;
+      status.textContent = body.command ? 'Commande préparée, jamais exécutée par Forge : la relire puis l\'exécuter vous-même.'
+        : 'Commande non générée tant que les contrôles requis ne sont pas vérifiés.';
+    });
+    copy.addEventListener('click', () => {
+      host.postMessage({type: 'copy', text: command.value});
+      status.textContent = 'Commande copiée. Elle reste à relire et à exécuter manuellement.';
+    });
+    return el('section', {'aria-labelledby': 'h-protection'}, el('h2', {id: 'h-protection', text: 'Protection de branche GitHub'}),
+      el('details', {id: 'protection-box'}, el('summary', {text: 'Préparer une commande (lecture seule)'}),
+        field('Dépôt GitHub (owner/repository)', repository), field('Branche', branch), prepare, summary, command, copy, status));
+  }
+
   async function compareWorkspace() {
     busy = true;
     updateWrite();
     setWriteStatus('Validation des contenus puis comparaison avec le workspace (aucune écriture)…');
     const snapshot = Model.config(answers);
-    const validated = await call('validate', {config: snapshot, files: files()});
+    const validated = await call('validate', Object.assign({config: snapshot, files: files()}, flags()));
     if (!validated.ok || validated.status !== 200) {
       busy = false;
       setWriteStatus(`Validation refusée : ${validated.error || (validated.body && validated.body.error) || 'contenus refusés'}`);
       updateWrite();
       return;
     }
-    const reply = await call('compare', {config: snapshot, files: files()});
+    const reply = await call('compare', Object.assign({config: snapshot, files: files()}, flags()));
     busy = false;
     if (!reply.ok || reply.status !== 200) {
       setWriteStatus(`Comparaison refusée : ${reply.error || (reply.body && reply.body.error) || 'workspace refusé'}`);
@@ -299,8 +501,8 @@
     busy = true;
     updateWrite();
     setWriteStatus('Confirmation demandée par VS Code…');
-    const reply = await call('apply', {config: Model.config(answers), files: files(), token: comparison.token,
-      decisions, confirm: true, acknowledge: items().length ? assessment.token : undefined});
+    const reply = await call('apply', Object.assign({config: Model.config(answers), files: files(), token: comparison.token,
+      decisions, confirm: true, acknowledge: items().length ? assessment.token : undefined}, flags()));
     busy = false;
     if (reply.cancelled) { setWriteStatus(reply.error); updateWrite(); return; }
     const body = reply.body || {};
@@ -339,10 +541,12 @@
     timer = setTimeout(requestPlan, DEBOUNCE_MS);
   }
 
-  async function requestPlan() {
+  async function requestPlan(requested) {
     const seq = ++planSeq;
-    setValidation('running', "Calcul de l'aperçu par le moteur…");
-    const reply = await call('plan', {config: Model.config(answers)});
+    const asked = requested && (requested.verify || requested.skills) ? {verify: Boolean(requested.verify), skills: Boolean(requested.skills)} : null;
+    setValidation('running', asked ? 'Vérification en ligne par le moteur (réseau)…' : "Calcul de l'aperçu par le moteur…");
+    resetWrite('');
+    const reply = await call('plan', Object.assign({config: Model.config(answers)}, asked || {}));
     if (seq !== planSeq) return;
     if (!reply.ok) { setValidation('invalid', `Moteur indisponible : ${reply.error}`); return; }
     const body = reply.body || {};
@@ -357,6 +561,8 @@
       return;
     }
     plan = body;
+    online = asked; // une verification en ligne ne vaut que pour le plan verifie ; tout recalcul la retire
+    renderOnline();
     const same = assessment && body.unverified && assessment.token === body.unverified.token;
     if (!same) { assessment = body.unverified || null; renderAssessment(); }
     renderFiles();

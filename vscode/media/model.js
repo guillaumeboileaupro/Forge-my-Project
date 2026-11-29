@@ -5,10 +5,12 @@
 // serveur revalide tout. Sans DOM ni API VS Code : partage par la vue integree et les tests Node.
 (function (root) {
   const NAME = /^[a-z][a-z0-9-]{1,48}[a-z0-9]$/;
+  const APPROVAL_FIELDS = ['repository', 'commit', 'path', 'name', 'digest']; // forge/config/spec.py
+  const MAX_EXTERNAL_SKILLS = 20;
 
   function blankAnswers(catalog) {
     return {name: '', description: '', project_type: '', technologies: [], versions: {}, agents: [],
-            security: catalog ? catalog.security_levels[0] : 'strict', mcp_servers: []};
+            security: catalog ? catalog.security_levels[0] : 'strict', mcp_servers: [], external_skills: []};
   }
 
   const tech = (catalog, id) => catalog.technologies.find(item => item.id === id);
@@ -64,7 +66,7 @@
       schema_version: 1, name: answers.name, description: answers.description, project_type: answers.project_type,
       architecture: '', technologies: [...answers.technologies], versions: {...answers.versions},
       agents: [...answers.agents], security: answers.security, options: {mcp: answers.mcp_servers.length > 0},
-      mcp_servers: [...answers.mcp_servers], external_skills: [],
+      mcp_servers: [...answers.mcp_servers], external_skills: answers.external_skills.map(item => Object.assign({}, item)),
     };
   }
 
@@ -78,11 +80,22 @@
     return gaps;
   }
 
-  /** Reponses restaurees (etat de la vue) : seuls les champs connus, valeurs copiees, puis prune. */
+  /** Approbation de skill bien formee (les cinq champs textuels exacts), copiee, ou null. */
+  function approval(item) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+    const keys = Object.keys(item).sort();
+    if (keys.join() !== [...APPROVAL_FIELDS].sort().join() || !APPROVAL_FIELDS.every(key => typeof item[key] === 'string')) return null;
+    return Object.fromEntries(APPROVAL_FIELDS.map(key => [key, item[key]]));
+  }
+
+  /** Reponses restaurees (etat de la vue, profil) : seuls les champs connus, valeurs copiees, puis prune. */
   function restore(catalog, saved) {
     const answers = blankAnswers(catalog);
     if (saved && typeof saved === 'object') {
+      answers.external_skills = (Array.isArray(saved.external_skills) ? saved.external_skills : [])
+        .map(approval).filter(Boolean).slice(0, MAX_EXTERNAL_SKILLS);
       for (const key of Object.keys(answers)) {
+        if (key === 'external_skills') continue;
         const value = saved[key];
         if (value === undefined || typeof value !== typeof answers[key] || Array.isArray(value) !== Array.isArray(answers[key])) continue;
         answers[key] = Array.isArray(value) ? value.filter(item => typeof item === 'string')
@@ -93,7 +106,11 @@
     return answers;
   }
 
-  const api = {NAME, blankAnswers, available, conflictWith, mcpChoices, prune, config, missing, restore};
+  /** Cle d'identite d'un skill (candidat ou approbation). */
+  const skillKey = item => [item.repository, item.path, item.name, item.commit].join('|');
+
+  const api = {NAME, APPROVAL_FIELDS, blankAnswers, available, conflictWith, mcpChoices, prune, config, missing, restore,
+               approval, skillKey};
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ForgeModel = api;
 }(typeof self !== 'undefined' ? self : this));

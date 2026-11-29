@@ -10,6 +10,7 @@ import os
 import re
 import threading
 import unittest
+from unittest import mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -39,6 +40,7 @@ window.acquireVsCodeApi = () => ({
       window.__messages.push(message.type + ':' + message.path + ':' + typeof message.content);
       return;
     }
+    if (message.type === 'copy') { window.__messages.push('copy:' + message.text); return; }
     window.__messages.push(message.route);
     fetch('/bridge', {method: 'POST', body: JSON.stringify(message)}).then(r => r.json())
       .then(reply => window.dispatchEvent(new MessageEvent('message', {data: reply})));
@@ -93,7 +95,10 @@ class BridgeHandler(BaseHTTPRequestHandler):
                     "/api/answers/validate": lambda: web.answers_validate_payload(raw),
                     "/api/files/validate": lambda: web.preview_validate_payload(raw),
                     "/api/write/compare": lambda: web.write_compare_payload(raw),
-                    "/api/write/apply": lambda: web.write_apply_payload(raw)}[path]
+                    "/api/write/apply": lambda: web.write_apply_payload(raw),
+                    "/api/skills/search": lambda: web.skills_search_payload(raw),
+                    "/api/skills/verify": lambda: web.skills_verify_payload(raw),
+                    "/api/github/protection/prepare": lambda: web.branch_protection_payload(raw)}[path]
             status, payload = call()[:2]
             reply.update(ok=True, status=status, body=json.loads(payload))
         self.send(200, json.dumps(reply), "application/json")
@@ -217,6 +222,62 @@ class FirefoxVscodeViewTests(acceptance.Common, unittest.TestCase):
         self.js("document.querySelector('#files-box').open = true")
         self.click('#files [data-path="README.md"]')
         self.wait("return window.__messages.includes('show:README.md:string')")  # contenu prevu joint
+        self.assert_no_errors()
+
+    def open_with_answers(self, answers):
+        self.js("sessionStorage.setItem('state', JSON.stringify({answers: arguments[0]}))", answers)
+        self.open_view()
+
+    def test_skills_search_approval_verification_and_online_check(self):
+        type(self).skill_client = base.FakeGh()
+        self.open_with_answers({"name": "shop-web", "project_type": "web", "agents": ["claude"],
+                                "technologies": ["node", "typescript", "react", "vitest"]})
+        self.wait("return document.querySelector('#validation').dataset.state === 'valid'")
+        self.click("#skills-search")
+        self.wait("return document.querySelectorAll('#skills-candidates [data-skill]').length === 2")
+        card = self.js("return document.querySelector('[data-skill=\"webapp-testing\"]').textContent")
+        for expected in ("source reconnue", "anthropics/skills/skills", "run.py"):
+            self.assertIn(expected, card)
+        self.assertTrue(self.js("return document.querySelector('[data-skill=\"webapp-testing\"] a').href.startsWith('https://github.com/')"))
+        # Source non reconnue : approbation possible seulement apres la case d'examen.
+        self.assertTrue(self.js("return document.querySelector('[data-skill=\"react-helper\"] [data-action=\"approve\"]').disabled"))
+        self.click('[data-skill="react-helper"] input[type="checkbox"]')
+        self.assertFalse(self.js("return document.querySelector('[data-skill=\"react-helper\"] [data-action=\"approve\"]').disabled"))
+        self.click('[data-skill="react-helper"] [data-action="refuse"]')
+        self.click('[data-skill="webapp-testing"] [data-action="approve"]')
+        self.assertEqual([s["name"] for s in self.js("return window.__state.answers.external_skills")], ["webapp-testing"])
+        self.click("#skills-verify")
+        self.wait("return document.querySelector('#skills-approved [data-status]').dataset.status === 'PASS'")
+        # Verification en ligne avec les skills : options appliquees au plan, retirees a la premiere modification.
+        self.wait("return document.querySelector('#validation').dataset.state === 'valid'")
+        self.assertTrue(self.js("return document.querySelector('#online-run').disabled"))  # aucune option cochee
+        self.click("#net-skills")
+        self.click("#online-run")
+        self.wait("return document.querySelector('#online-mode').textContent.includes('vérifié en ligne (skills)')")
+        self.assertEqual(self.state(), "valid")
+        self.js("const d = document.querySelector('#description'); d.value = 'modifiee'; d.dispatchEvent(new Event('input'));")
+        self.wait("return document.querySelector('#online-mode').textContent.includes('hors ligne')")
+        self.assert_no_errors()
+
+    def test_branch_protection_command_is_prepared_and_copied_never_run(self):
+        proposal = {"repository": "owner/project", "branch": "main", "head_sha": "a" * 40, "available_checks": ["python"],
+                    "required_checks": ["python"], "permissions": {"admin": True}, "required_permission": "Administration: write",
+                    "can_apply": True, "protection_verified": True, "protection_active": False, "warnings": ["Controle lint non propose."],
+                    "command": "gh api --method PUT repos/owner/project/branches/main/protection --input -", "manual_only": True}
+        with mock.patch("forge.web.prepare_branch_protection", return_value=proposal) as prepared:
+            self.js("document.querySelector('#protection-box').open = true")
+            self.js("const r = document.querySelector('#gh-repository'); r.value = 'owner/project';")
+            self.click("#gh-prepare")
+            self.wait("return document.querySelector('#gh-command').value !== ''")
+        prepared.assert_called_once_with("owner/project", "main")
+        self.assertIn("Controle lint non propose.", self.js("return document.querySelector('#gh-summary').textContent"))
+        self.assertTrue(self.js("return document.querySelector('#gh-command').readOnly"))
+        self.click("#gh-copy")
+        self.assertIn("copy:" + proposal["command"], self.js("return window.__messages"))
+        with mock.patch("forge.web.prepare_branch_protection", side_effect=ValueError("GitHub CLI absente")):
+            self.click("#gh-prepare")
+            self.wait("return document.querySelector('#gh-status').textContent.includes('GitHub CLI absente')")
+        self.assertEqual(self.js("return document.querySelector('#gh-command').value"), "")
         self.assert_no_errors()
 
     def test_every_control_has_a_label(self):
