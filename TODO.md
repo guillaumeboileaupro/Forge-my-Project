@@ -496,15 +496,22 @@ Activation decidee par le proprietaire le 29/11/2026, avant la stabilisation de 
 
 | ID | Travail | Responsable | Depend de | Charge humaine estimee | Execution IA mesuree | Temps humain reel | Ecart humain | Statut | Validation |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
-| LT01-01 | Cadrage: UX dans VS Code, cas d'usage, limites, risques, specifications | Claude | - | 2 j | 0 h 03 (Claude) | non renseigne | non calculable | IN PROGRESS | docs/LT01_VSCODE_SCOPING.md en PR ; decisions de la section 7 a valider par le proprietaire |
-| LT01-02 | Contrat stable du moteur Python (API locale versionnee), compatibilite et tests | a confirmer | LT01-01 | 3 j | - | - | - | TODO | Contrats et tests d'integration PASS |
-| LT01-03 | Squelette extension TypeScript, activation, commandes, packaging VSIX | a confirmer | LT01-02 | 3 j | - | - | - | TODO | Extension installable en local |
-| LT01-04 | Interface VS Code: vue laterale, questionnaire, etat, diagnostics, preferences | a confirmer | LT01-03 | 4 j | - | - | - | TODO | Parcours de configuration fonctionnel |
-| LT01-05 | Integration workspace: apercu, diff, confirmation et ecriture securisee | a confirmer | LT01-04 | 4 j | - | - | - | TODO | Tests de conflits, backups et rollback PASS |
-| LT01-06 | Skills/MCP/catalogues, verification et interactions Git/agents | a confirmer | LT01-04 | 3 j | - | - | - | TODO | Parite avec le moteur existant |
-| LT01-07 | E2E extension, securite Webview, accessibilite, performances, tests Linux | a confirmer | LT01-05, LT01-06 | 3 j | - | - | - | TODO | Recette VS Code sans regression |
-| LT01-08 | Documentation, installation, build VSIX, support et revue finale | a confirmer | LT01-07 | 2 j | - | - | - | TODO | Livraison locale testee |
+| LT01-01 | Cadrage: UX dans VS Code, cas d'usage, limites, risques, specifications | Claude | - | 2 j | 0 h 03 (Claude) | non renseigne | non calculable | DONE | PR #61 fusionnee (038ec61) ; decisions validees le 29/11 (option C, VSIX prive Linux, version + jeton, Claude seul) |
+| LT01-02 | Contrat stable du moteur Python (API locale versionnee), compatibilite et tests | Claude | LT01-01 | 3 j | 0 h 03 (Claude) | non renseigne | non calculable | IN PROGRESS | Contrats et tests d'integration PASS |
+| LT01-03 | Squelette extension TypeScript, activation, commandes, packaging VSIX | Claude | LT01-02 | 3 j | - | - | - | TODO | Extension installable en local |
+| LT01-04 | Interface VS Code: vue laterale, questionnaire, etat, diagnostics, preferences | Claude | LT01-03 | 4 j | - | - | - | TODO | Parcours de configuration fonctionnel |
+| LT01-05 | Integration workspace: apercu, diff, confirmation et ecriture securisee | Claude | LT01-04 | 4 j | - | - | - | TODO | Tests de conflits, backups et rollback PASS |
+| LT01-06 | Skills/MCP/catalogues, verification et interactions Git/agents | Claude | LT01-04 | 3 j | - | - | - | TODO | Parite avec le moteur existant |
+| LT01-07 | E2E extension, securite Webview, accessibilite, performances, tests Linux | Claude | LT01-05, LT01-06 | 3 j | - | - | - | TODO | Recette VS Code sans regression |
+| LT01-08 | Documentation, installation, build VSIX, support et revue finale | Claude | LT01-07 | 2 j | - | - | - | TODO | Livraison locale testee |
 | **Total** | | | | **24 j** (+ 20 a 30 % de reserve) | | | | | |
+
+### LT01-02 - 29 novembre 2026 (Claude Code, branche feat/lt01-02-api-contract)
+- Decisions du proprietaire (29/11): option C, VSIX prive Linux sans Marketplace, version de contrat et jeton de session, Claude seul sur LT01-02 a LT01-08.
+- Livre: `GET /api/version` (`contract: 1`) ; jeton de session facultatif `FORGE_SESSION_TOKEN` exige en `X-Forge-Token` sur toutes les requetes soumises aux controles locaux (comparaison a temps constant, en plus de `Host`/`Origin`, 32 caracteres minimum sinon refus de demarrer) ; `server.py --port N` (0 = port libre) avec l'adresse reelle en premiere ligne. Sans jeton, l'application web est inchangee.
+- Tests: `tests/test_server.py` (+6 : contrat fige, version, comportement sans jeton, jeton exige et controles conserves, port libre annonce, jeton trop court refuse). 3 mutations, toutes detectees. Suite locale OK (66 ignores sans E2E).
+- Execution IA mesuree (horloge, pas du temps humain): 10 h 07 -> 10:10 (0 h 03). Temps humain reel: non renseigne.
+- Contrat 1 fige par `ContractFreezeTests` (routes POST, champs de requete et de profil, en-tete du jeton, chemin des profils) : toute modification exige d'incrementer `CONTRACT_VERSION`.
 
 ### LT01-01 - 29 novembre 2026 (Claude Code, branche docs/lt01-scoping)
 - Livre: cadrage (objectif, perimetre, 6 cas d'usage, faits etablis dans le depot, 3 options d'architecture, recommandation C : serveur local en processus enfant et extension mandataire, conception, 7 risques, 6 decisions a valider, cahier de tests, estimation conservee).

@@ -62,6 +62,8 @@ Initialiser le workspace ouvert dans VS Code avec Forge-my-Project, sans ouvrir 
 
 ## 7. Décisions à valider par le propriétaire
 
+**Validées le 29/11/2026** : (1) option C ; (2) VSIX privé, Linux, sans Marketplace ; (3) version de contrat et jeton de session ; (5) Claude seul. Par défaut, en attendant une décision contraire : (4) Webview en sous-ensemble compact ; (6) version cible fixée à la livraison selon l'impact sur le contrat.
+
 1. Option C (serveur enfant et extension mandataire) plutôt que A ou B.
 2. Extension privée installée par VSIX, Linux uniquement, sans Marketplace.
 3. Ajout d'une version de contrat à l'API locale et, à évaluer, d'un jeton de session.
