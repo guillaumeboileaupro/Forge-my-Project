@@ -19,7 +19,7 @@ Statuts : **PASS** = vérifié par un test automatisé exécuté en CI ; **EN AT
 | Captures approuvées | 30 captures du 26/11/2026, approuvées par le propriétaire le 28/11/2026 | PASS (approbation du propriétaire) |
 | Lecteur d'écran | Pré-audit automatique (noms accessibles calculés par Firefox, références ARIA, identifiants uniques ; `tests/test_e2e_a11y_firefox.py`) : PASS. Checklist Orca ci-dessous | EN ATTENTE (Orca) |
 | CI verte | Dernières exécutions de `main` | PASS |
-| Absence de P0/P1 | Revue indépendante non faite (auto-revues seulement) ; remarques P1 des revues automatiques traitées (PR #55) ou non applicables (commits inexistants ou historiques) | À FAIRE |
+| Absence de P0/P1 | Revue indépendante par un agent de revue distinct (lecture seule) sur `main` au commit 5e1b00e, le 29/11/2026 : APPROVED, aucun P0/P1, 3 P3 corrigés et testés ; remarques P1 des revues automatiques traitées (PR #55) ou non applicables (commits inexistants ou historiques). Pas de revue humaine | PASS (revue par agent) |
 
 ## Parité avec l'interface actuelle
 

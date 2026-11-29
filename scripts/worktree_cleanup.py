@@ -9,7 +9,8 @@ retire que s'il remplit toutes les conditions suivantes :
 - il n'est pas verrouille (`git worktree lock`) et son dossier existe ;
 - aucune operation en cours (fusion, rebase, cherry-pick, revert, bisect) ;
 - aucun fichier modifie, non suivi ou ignore (un fichier ignore peut etre unique,
-  par exemple un .env, et `git worktree remove` le supprimerait sans prevenir) ;
+  par exemple un .env, et `git worktree remove` le supprimerait sans prevenir), ni
+  marque assume-unchanged ou skip-worktree (modifications invisibles pour `git status`) ;
 - son HEAD est entierement integre a la reference de base (ancetre de --base).
 
 Juste avant chaque suppression, le worktree est inspecte a nouveau (HEAD, branche,
@@ -110,6 +111,12 @@ def decide(repo, worktree, base, invoking, root, allowed=frozenset()):
                  "--untracked-files=all").stdout.splitlines()
     if status:
         reasons.append(f"{len(status)} fichier(s) modifie(s), non suivi(s) ou ignore(s)")
+    # `git status` ne voit pas les modifications des fichiers marques assume-unchanged (lettre minuscule)
+    # ou skip-worktree (S) : ces fichiers peuvent porter des modifications locales uniques.
+    hidden = [line for line in git(worktree.path, "ls-files", "-v").stdout.splitlines()
+              if line[:1].islower() or line[:1] == "S"]
+    if hidden:
+        reasons.append(f"{len(hidden)} fichier(s) assume-unchanged ou skip-worktree")
     merged = git(repo, "merge-base", "--is-ancestor", worktree.head, base, check=False)
     if merged.returncode == 1:
         reasons.append(f"commits non integres a {base}")

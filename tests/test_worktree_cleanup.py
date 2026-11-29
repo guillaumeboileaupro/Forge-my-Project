@@ -96,6 +96,17 @@ class WorktreeCleanupTests(unittest.TestCase):
                 (path / write).write_text("unique", encoding="utf-8")
                 self.assert_kept(path, r"1 fichier\(s\) modifie")
 
+    def test_files_hidden_from_git_status_are_kept(self):
+        """Modification locale d'un fichier assume-unchanged ou skip-worktree : invisible pour `git status`."""
+        for name, flag in (("feat-skip", "--skip-worktree"), ("feat-assume", "--assume-unchanged")):
+            with self.subTest(flag):
+                path = self.add_worktree(name)
+                self.git(path, "update-index", flag, f"{name}.txt")
+                (path / f"{name}.txt").write_text("modification locale unique", encoding="utf-8")
+                self.assertEqual(self.git(path, "status", "--porcelain"), "")  # git status ne la voit pas
+                self.assert_kept(path, "assume-unchanged ou skip-worktree")
+                self.assertEqual((path / f"{name}.txt").read_text(encoding="utf-8"), "modification locale unique")
+
     def test_locked_worktree_is_kept(self):
         path = self.add_worktree("feat-locked")
         self.git(self.repo, "worktree", "lock", str(path))

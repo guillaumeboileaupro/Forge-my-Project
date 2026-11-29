@@ -112,6 +112,27 @@ class FirefoxParityTests(acceptance.Common, unittest.TestCase):
         self.assertEqual(self.text("#answers-alert"), "")
         self.assert_no_errors()
 
+    def test_a_response_older_than_the_last_input_is_never_applied(self):
+        """Une reponse deja envoyee qui arrive apres une nouvelle saisie ne rend pas l'apercu « a jour »."""
+        journey.FirefoxJourneyTests.ready_plan(self)
+        self.js("const real = window.fetch; window.__release = null; let held = false; window.fetch = (url, init) => {"
+                " if (url === '/api/plan' && init.body.includes('\"skills\":true') && !held) { held = true;"
+                " return real(url, init).then(r => new Promise(resolve => { window.__release = () => resolve(r); })); }"
+                " return real(url, init); };")
+        self.click("#wf-net-skills")
+        self.click("#wf-online")
+        self.wait("return window.__release !== null")
+        self.go_to("projet")
+        self.js("const d = document.querySelector('#q-description'); d.value = 'Saisie plus récente';"
+                " d.dispatchEvent(new Event('input', {bubbles: true}));")
+        self.js("window.__release()")
+        self.js("return new Promise(r => setTimeout(r, 100))")  # reponse ancienne traitee, report de 350 ms en cours
+        self.assertEqual(self.js("return window.forgeJourney.state.validation"), "stale")
+        self.assertIsNone(self.js("return window.forgeJourney.state.online"))
+        self.wait("return window.forgeJourney.state.validation === 'valid'")  # le calcul de la saisie recente s'applique
+        self.assertIsNone(self.js("return window.forgeJourney.state.online"))
+        self.assert_no_errors()
+
     def test_online_check_can_be_retried_after_a_failure(self):
         journey.FirefoxJourneyTests.ready_plan(self)
         self.js("const real = window.fetch; let failed = false; window.fetch = (url, init) => {"

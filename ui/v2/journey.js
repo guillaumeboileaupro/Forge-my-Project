@@ -421,9 +421,9 @@ function setValidation(status, message) {
 
 function schedulePlan() {
   clearTimeout(state.timer);
+  state.requestSeq += 1; // toute reponse en vol devient ancienne : elle decrit une saisie depassee
   if (state.plan) setValidation('stale', 'Aperçu périmé : mise à jour après la saisie.');
   if (!NAME.test(state.answers.name)) {
-    state.requestSeq += 1; // toute reponse en vol devient ancienne
     setValidation('idle', "Renseigner un nom de projet valide pour calculer l'aperçu.");
     return;
   }
