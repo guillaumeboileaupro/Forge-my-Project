@@ -490,6 +490,23 @@ Les priorites et les criteres d'acceptation propres a chaque ligne sont maintenu
 - Validation finale du 18 novembre 2026 au SHA `3f3be42`: 33 tests cibles et 289 tests complets PASS, 12 E2E Firefox ignores; syntaxe shell, compilation Python et attribution conformes; revue independante APPROVED sans constat P0-P3; CI push et pull request 8/8 verte.
 - Blocage CI historique resolu par la PR #30: l'exception fail-closed reste limitee a GHSA-fc5q-39xc-vjpf, au paquet `picomatch` et au 17 decembre 2026; tout autre avis, paquet, rapport invalide ou exception expiree bloque.
 
-## Idees hors suivi actif
+## LT-01 - Extension VS Code (activee le 29/11/2026)
 
-- Extension VS Code: [long-terme-ideas-project-liste.md](long-terme-ideas-project-liste.md), LT01-01 a LT01-08, estimation initiale 24 j. Ne pas lancer sans decision explicite.
+Activation decidee par le proprietaire le 29/11/2026, avant la stabilisation de la v2.0.0 (derogation explicite a la condition 1 de [long-terme-ideas-project-liste.md](long-terme-ideas-project-liste.md)). Cadrage : [docs/LT01_VSCODE_SCOPING.md](docs/LT01_VSCODE_SCOPING.md). Aucun code d'extension avant validation des decisions de sa section 7. Les temps humains sont saisis manuellement ; les durees d'execution IA ne sont jamais du temps humain.
+
+| ID | Travail | Responsable | Depend de | Charge humaine estimee | Execution IA mesuree | Temps humain reel | Ecart humain | Statut | Validation |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| LT01-01 | Cadrage: UX dans VS Code, cas d'usage, limites, risques, specifications | Claude | - | 2 j | 0 h 03 (Claude) | non renseigne | non calculable | IN PROGRESS | docs/LT01_VSCODE_SCOPING.md en PR ; decisions de la section 7 a valider par le proprietaire |
+| LT01-02 | Contrat stable du moteur Python (API locale versionnee), compatibilite et tests | a confirmer | LT01-01 | 3 j | - | - | - | TODO | Contrats et tests d'integration PASS |
+| LT01-03 | Squelette extension TypeScript, activation, commandes, packaging VSIX | a confirmer | LT01-02 | 3 j | - | - | - | TODO | Extension installable en local |
+| LT01-04 | Interface VS Code: vue laterale, questionnaire, etat, diagnostics, preferences | a confirmer | LT01-03 | 4 j | - | - | - | TODO | Parcours de configuration fonctionnel |
+| LT01-05 | Integration workspace: apercu, diff, confirmation et ecriture securisee | a confirmer | LT01-04 | 4 j | - | - | - | TODO | Tests de conflits, backups et rollback PASS |
+| LT01-06 | Skills/MCP/catalogues, verification et interactions Git/agents | a confirmer | LT01-04 | 3 j | - | - | - | TODO | Parite avec le moteur existant |
+| LT01-07 | E2E extension, securite Webview, accessibilite, performances, tests Linux | a confirmer | LT01-05, LT01-06 | 3 j | - | - | - | TODO | Recette VS Code sans regression |
+| LT01-08 | Documentation, installation, build VSIX, support et revue finale | a confirmer | LT01-07 | 2 j | - | - | - | TODO | Livraison locale testee |
+| **Total** | | | | **24 j** (+ 20 a 30 % de reserve) | | | | | |
+
+### LT01-01 - 29 novembre 2026 (Claude Code, branche docs/lt01-scoping)
+- Livre: cadrage (objectif, perimetre, 6 cas d'usage, faits etablis dans le depot, 3 options d'architecture, recommandation C : serveur local en processus enfant et extension mandataire, conception, 7 risques, 6 decisions a valider, cahier de tests, estimation conservee).
+- Constat cle: l'interface web ne peut pas etre affichee dans une Webview (X-Frame-Options DENY, frame-ancestors 'none', controle d'origine) et ces protections ne doivent pas etre relachees ; la CLI `python -m forge` ne couvre que l'apercu.
+- Execution IA mesuree (horloge, pas du temps humain): 09 h 43 -> 09:46 (0 h 03). Temps humain reel: non renseigne.

@@ -5,6 +5,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 ## [Unreleased]
 
 ### Ajoute
+- Cadrage de l'extension VS Code (LT01-01, docs/LT01_VSCODE_SCOPING.md) : cas d'usage, options d'architecture, recommandation, risques et decisions a valider ; aucun code d'extension.
 - Pre-audit d'accessibilite du parcours dans Firefox : nom accessible de chaque controle visible (calcule par Firefox), references ARIA et identifiants uniques, dans sept etats du parcours ; execute par la CI (E18).
 - Rapport de recette E18 (docs/E18_ACCEPTANCE.md) : conditions de bascule et preuves, matrice de parite, checklist lecteur d'ecran Orca, regeneration des captures ; bascule non appliquee.
 - Parite du parcours v2 avec l'interface actuelle : brouillon automatique partage avec l'interface actuelle et revalide par le serveur, export/import JSON, reinitialisation, profils predefinis et personnels, architecture manuelle et suggestion locale, etape Skills externes (recherche, approbation, verification), controles en ligne explicites, archive ZIP et assistant de protection de branche ; memes endpoints et formats (E18b).
