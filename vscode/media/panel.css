@@ -1,0 +1,25 @@
+/* Vue laterale Forge (LT01-04) : couleurs et polices du theme VS Code actif (variables --vscode-*). */
+body { padding: 0 8px 16px; color: var(--vscode-foreground); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+h2 { margin: 16px 0 6px; font-size: 1em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+fieldset { margin: 0 0 8px; padding: 0; border: 0; }
+legend { margin-bottom: 4px; font-weight: 600; }
+.field { margin-bottom: 8px; }
+.field label { display: block; margin-bottom: 2px; }
+input[type="text"], textarea, select {
+  box-sizing: border-box; width: 100%; padding: 4px 6px;
+  color: var(--vscode-input-foreground); background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, transparent); font: inherit;
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
+.choice { display: flex; align-items: center; gap: 4px; min-height: 26px; }
+.version { margin: 0 0 4px 22px; }
+.hint, .notice { margin: 2px 0; color: var(--vscode-descriptionForeground); font-size: 0.92em; }
+.notice:empty { display: none; }
+#validation { padding: 4px 6px; border-left: 3px solid var(--vscode-descriptionForeground); }
+#validation[data-state="valid"] { border-color: var(--vscode-testing-iconPassed, #3fb950); }
+#validation[data-state="invalid"] { border-color: var(--vscode-errorForeground); color: var(--vscode-errorForeground); }
+#diagnostics, #files { margin: 4px 0; padding-left: 16px; }
+.diag-error strong { color: var(--vscode-errorForeground); }
+.diag-warning strong { color: var(--vscode-editorWarning-foreground); }
+.mono { font-family: var(--vscode-editor-font-family); font-size: 0.92em; overflow-wrap: anywhere; }
+summary { cursor: pointer; min-height: 22px; }

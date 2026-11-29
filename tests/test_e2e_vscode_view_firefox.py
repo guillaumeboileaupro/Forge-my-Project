@@ -1,0 +1,168 @@
+"""Vue laterale de l'extension VS Code (LT01-04) dans Firefox reel : la vraie page (`vscode/media`), une API
+VS Code simulee (`acquireVsCodeApi`) et une passerelle de test qui applique les routes de `vscode/src/bridge.js`
+au moteur reel (`forge.web`), sans reseau. Verifie rendu, prerequis, profils, apercu, diagnostics et etat.
+La recette dans VS Code reel reste LT01-07.
+
+Actif avec FORGE_E2E=1, geckodriver et firefox.
+"""
+import json
+import re
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from forge import web
+from tests import test_e2e_firefox as base
+from tests import test_e2e_acceptance_firefox as acceptance
+
+ENABLED = base.ENABLED
+ROOT = Path(__file__).resolve().parents[1]
+MEDIA = ROOT / "vscode" / "media"
+BRIDGE = (ROOT / "vscode" / "src" / "bridge.js").read_text(encoding="utf-8")
+ROUTES = dict(re.findall(r"(\w+): \{method: '(?:GET|POST)', path: '([^']+)'", BRIDGE))
+
+# Page de la vue integree avec un hote simule : messages -> passerelle de test (meme origine), etat en memoire.
+PAGE = """<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Forge</title>
+<link rel="stylesheet" href="/media/panel.css"><script src="/stub.js"></script></head>
+<body><main id="forge"><p id="status" role="status">Chargement du catalogue…</p></main>
+<script src="/media/model.js"></script><script src="/media/panel.js"></script></body></html>"""
+STUB = """
+window.__state = JSON.parse(sessionStorage.getItem('state') || 'null');
+window.__messages = [];
+window.acquireVsCodeApi = () => ({
+  getState: () => window.__state,
+  setState: state => { window.__state = state; sessionStorage.setItem('state', JSON.stringify(state)); },
+  postMessage: message => {
+    window.__messages.push(message.route);
+    fetch('/bridge', {method: 'POST', body: JSON.stringify(message)}).then(r => r.json())
+      .then(reply => window.dispatchEvent(new MessageEvent('message', {data: reply})));
+  },
+});
+"""
+
+
+class BridgeHandler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def send(self, status, body, media):
+        data = body.encode("utf-8") if isinstance(body, str) else body
+        self.send_response(status)
+        self.send_header("Content-Type", media)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # page rechargee pendant la reponse : sans effet sur le test
+
+    def do_GET(self):
+        if self.path == "/view":
+            return self.send(200, PAGE, "text/html; charset=utf-8")
+        if self.path == "/stub.js":
+            return self.send(200, STUB, "text/javascript")
+        name = self.path.removeprefix("/media/")
+        target = MEDIA / name
+        if self.path.startswith("/media/") and target.parent == MEDIA and target.is_file():
+            media = "text/css" if name.endswith(".css") else "text/javascript"
+            return self.send(200, target.read_bytes(), media)
+        return self.send(404, "absent", "text/plain")
+
+    def do_POST(self):
+        message = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        reply = {"type": "reply", "id": message["id"]}
+        path = ROUTES.get(message.get("route"))
+        if path is None:
+            reply.update(ok=False, error="Action non autorisée")
+        else:
+            raw = json.dumps(message.get("body") or {}).encode("utf-8")
+            call = {"/api/catalog": lambda: web.catalog_payload(), "/api/plan": lambda: web.plan_payload(raw),
+                    "/api/profiles": lambda: web.profiles_payload(),
+                    "/api/answers/validate": lambda: web.answers_validate_payload(raw)}[path]
+            status, body = call()[:2]
+            reply.update(ok=True, status=status, body=json.loads(body))
+        self.send(200, json.dumps(reply), "application/json")
+
+
+@unittest.skipUnless(ENABLED, "FORGE_E2E=1, geckodriver et firefox requis")
+class FirefoxVscodeViewTests(acceptance.Common, unittest.TestCase):
+    call = classmethod(base.FirefoxFormTests.call.__func__)
+
+    @classmethod
+    def setUpClass(cls):
+        base.FirefoxFormTests.setUpClass.__func__(cls)
+        cls.bridge = ThreadingHTTPServer(("127.0.0.1", 0), BridgeHandler)
+        threading.Thread(target=cls.bridge.serve_forever, daemon=True).start()
+        cls.view = "http://127.0.0.1:%d/view" % cls.bridge.server_address[1]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.bridge.shutdown()
+        cls.bridge.server_close()
+        base.FirefoxFormTests.tearDownClass.__func__(cls)
+
+    def setUp(self):
+        self.cmd("POST", "/window/rect", {"width": 420, "height": 900})  # largeur d'une vue laterale
+        self.cmd("POST", "/url", {"url": self.view})
+        self.js("sessionStorage.clear()")
+        self.open_view()
+
+    def open_view(self):
+        self.cmd("POST", "/url", {"url": self.view})
+        self.js(acceptance.ERROR_CAPTURE)
+        self.wait("return document.querySelector('#name') !== null")
+
+    def state(self):
+        return self.js("return document.querySelector('#validation').dataset.state")
+
+    def test_questionnaire_preview_diagnostics_and_restored_state(self):
+        self.assertIn("À compléter", self.js("return document.querySelector('#validation').textContent"))
+        self.assertIsNone(self.js("return document.querySelector('#tech-pytest')"))  # prerequis absent
+        self.js("const n = document.querySelector('#name'); n.value = 'demo-vue'; n.dispatchEvent(new Event('input'));")
+        self.click("#type-cli")
+        self.click("#tech-python")
+        self.wait("return document.querySelector('#tech-pytest') !== null")  # propose apres python
+        self.click("#tech-pytest")
+        self.click("#agent-claude")
+        self.wait("return document.querySelector('#validation').dataset.state === 'valid'")
+        self.assertRegex(self.js("return document.querySelector('#files-summary').textContent"), r"Fichiers prévus \(\d+\)")
+        self.assertIn("pyproject.toml", self.js("return document.querySelector('#files').textContent"))
+        self.assertIn("Description vide", self.js("return document.querySelector('#diagnostics').textContent"))
+        # Decocher python retire pytest (prerequis) et le signale.
+        self.click("#tech-python")
+        self.assertIsNone(self.js("return document.querySelector('#tech-pytest')"))
+        self.assertIn("Retiré", self.js("return document.querySelector('#notice').textContent"))
+        self.click("#tech-python")
+        self.wait("return document.querySelector('#validation').dataset.state === 'valid'")
+        # Etat de la vue restaure apres rechargement.
+        self.open_view()
+        self.assertEqual(self.js("return document.querySelector('#name').value"), "demo-vue")
+        self.assertTrue(self.js("return document.querySelector('#tech-python').checked"))
+        self.wait("return document.querySelector('#validation').dataset.state === 'valid'")
+        self.assertEqual(set(self.js("return window.__messages")), {"catalog", "profiles", "plan"})  # routes en lecture
+        self.assert_no_errors()
+
+    def test_profile_loading_keeps_the_name(self):
+        self.js("const n = document.querySelector('#name'); n.value = 'profil-vue'; n.dispatchEvent(new Event('input'));")
+        self.wait("return document.querySelectorAll('#profile option').length > 1")
+        self.js("const s = document.querySelector('#profile'); s.value = 'typescript-web-react';"
+                " s.dispatchEvent(new Event('change'));")
+        self.assertTrue(self.js("return document.querySelector('#tech-react').checked"))
+        self.assertEqual(self.js("return document.querySelector('#name').value"), "profil-vue")
+        self.assertIn("chargé", self.js("return document.querySelector('#notice').textContent"))
+        self.wait("return ['valid', 'invalid'].includes(document.querySelector('#validation').dataset.state)")
+        self.assert_no_errors()
+
+    def test_every_control_has_a_label(self):
+        unnamed = self.js("return [...document.querySelectorAll('input, select, textarea')].filter(n =>"
+                          " !(n.labels && n.labels.length) && !n.getAttribute('aria-label')).map(n => n.id)")
+        self.assertEqual(unnamed, [])
+
+
+for _name in ("cmd", "find", "js", "click", "wait"):
+    setattr(FirefoxVscodeViewTests, _name, getattr(base.FirefoxFormTests, _name))
+del _name
+
+if __name__ == "__main__":
+    unittest.main()
