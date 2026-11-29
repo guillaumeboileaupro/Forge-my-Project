@@ -34,6 +34,8 @@ FORGE_E2E=1 python3 -m unittest tests.test_e2e_firefox -v   # recette Firefox he
 
 ## Architecture
 
+Extension VS Code privee (preversion, LT-01) : voir `vscode/README.md`.
+
 `generator.py` reste la facade compatible. La validation et la generation historiques sont isolees sous `forge/`, le formulaire sous `ui/` et ses textes generes sous `templates/legacy/`. Les interfaces stables et les zones reservees au developpement parallele sont documentees dans `docs/CONTRACTS.md`.
 
 ## Moteur technique (apercu, sans ecriture)

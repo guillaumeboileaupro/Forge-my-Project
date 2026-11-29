@@ -497,14 +497,21 @@ Activation decidee par le proprietaire le 29/11/2026, avant la stabilisation de 
 | ID | Travail | Responsable | Depend de | Charge humaine estimee | Execution IA mesuree | Temps humain reel | Ecart humain | Statut | Validation |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
 | LT01-01 | Cadrage: UX dans VS Code, cas d'usage, limites, risques, specifications | Claude | - | 2 j | 0 h 03 (Claude) | non renseigne | non calculable | DONE | PR #61 fusionnee (038ec61) ; decisions validees le 29/11 (option C, VSIX prive Linux, version + jeton, Claude seul) |
-| LT01-02 | Contrat stable du moteur Python (API locale versionnee), compatibilite et tests | Claude | LT01-01 | 3 j | 0 h 03 (Claude) | non renseigne | non calculable | IN PROGRESS | Contrats et tests d'integration PASS |
-| LT01-03 | Squelette extension TypeScript, activation, commandes, packaging VSIX | Claude | LT01-02 | 3 j | - | - | - | TODO | Extension installable en local |
+| LT01-02 | Contrat stable du moteur Python (API locale versionnee), compatibilite et tests | Claude | LT01-01 | 3 j | 0 h 03 (Claude) | non renseigne | non calculable | DONE | Contrats et tests d'integration PASS |
+| LT01-03 | Squelette extension JavaScript sans dependance (decision du 29/11), activation, commandes, packaging VSIX | Claude | LT01-02 | 3 j | 0 h 03 (Claude) | non renseigne | non calculable | IN PROGRESS | Extension installable en local |
 | LT01-04 | Interface VS Code: vue laterale, questionnaire, etat, diagnostics, preferences | Claude | LT01-03 | 4 j | - | - | - | TODO | Parcours de configuration fonctionnel |
 | LT01-05 | Integration workspace: apercu, diff, confirmation et ecriture securisee | Claude | LT01-04 | 4 j | - | - | - | TODO | Tests de conflits, backups et rollback PASS |
 | LT01-06 | Skills/MCP/catalogues, verification et interactions Git/agents | Claude | LT01-04 | 3 j | - | - | - | TODO | Parite avec le moteur existant |
 | LT01-07 | E2E extension, securite Webview, accessibilite, performances, tests Linux | Claude | LT01-05, LT01-06 | 3 j | - | - | - | TODO | Recette VS Code sans regression |
 | LT01-08 | Documentation, installation, build VSIX, support et revue finale | Claude | LT01-07 | 2 j | - | - | - | TODO | Livraison locale testee |
 | **Total** | | | | **24 j** (+ 20 a 30 % de reserve) | | | | | |
+
+### LT01-03 - 29 novembre 2026 (Claude Code, branche feat/lt01-03-extension-skeleton)
+- Decision du proprietaire (29/11): JavaScript sans dependance npm (controle `// @ts-check`, tests `node --test`, VSIX construit en Python) plutot que TypeScript et @vscode/vsce.
+- Livre: `vscode/` (package.json sans dependance, `src/engine.js` : Python 3.11+ verifie, `server.py --port 0` en processus enfant, jeton de session aleatoire de 256 bits, `FORGE_WRITE_ROOT` = workspace, contrat verifie, arret SIGTERM puis SIGKILL ; `src/extension.js` : commandes Demarrer, Arreter, Etat, arret a la desactivation et au changement de workspace) ; `scripts/build_vsix.py` (VSIX reproductible dans `.tmp-vsix/`, sortie hors depot refusee). PR #62 fusionnee : LT01-02 DONE.
+- Tests: `vscode/test/` (9, Node, vrai `server.py` : port libre, jeton exige, racine d'ecriture = workspace, arret, contrat incompatible, moteur qui s'arrete ou annonce une adresse illisible, Python absent ou trop ancien, moteur ou workspace absents, activation avec API VS Code simulee) ; `tests/test_build_vsix.py` (4 : structure, manifeste, reproductibilite, sortie hors depot, aucune dependance npm). Etape CI ajoutee. Aucun dossier ni processus restant apres les tests.
+- Execution IA mesuree (horloge, pas du temps humain): 10 h 45 -> 10:48 (0 h 03). Temps humain reel: non renseigne.
+- Non fait: recette dans VS Code reel (LT01-07) ; l'installation du VSIX modifie le profil VS Code de l'utilisateur, hors du depot : a faire par le proprietaire.
 
 ### LT01-02 - 29 novembre 2026 (Claude Code, branche feat/lt01-02-api-contract)
 - Decisions du proprietaire (29/11): option C, VSIX prive Linux sans Marketplace, version de contrat et jeton de session, Claude seul sur LT01-02 a LT01-08.
