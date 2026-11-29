@@ -1,3 +1,4 @@
+import http.client
 import os
 import signal
 import shutil
@@ -148,8 +149,8 @@ class StartScriptTests(unittest.TestCase):
                         if b"<title>Forge-my-Project</title>" in response.read(4096):
                             selected_port = port
                             break
-                except OSError:
-                    continue
+                except (OSError, http.client.HTTPException):
+                    continue  # autre service sur ce port (reponse non HTTP, ex. BadStatusLine), comme start.py
             if selected_port is None:
                 time.sleep(0.05)
 
