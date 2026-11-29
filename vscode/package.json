@@ -1,0 +1,28 @@
+{
+  "name": "forge-my-project",
+  "displayName": "Forge-my-Project",
+  "description": "Prépare l'environnement d'un projet dans le workspace avec le moteur local Forge-my-Project.",
+  "version": "0.1.0",
+  "publisher": "forge-local",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {"vscode": "^1.90.0"},
+  "categories": ["Other"],
+  "main": "./src/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {"command": "forge.start", "title": "Démarrer le moteur", "category": "Forge"},
+      {"command": "forge.stop", "title": "Arrêter le moteur", "category": "Forge"},
+      {"command": "forge.status", "title": "État du moteur", "category": "Forge"}
+    ],
+    "configuration": {
+      "title": "Forge-my-Project",
+      "properties": {
+        "forge.pythonPath": {"type": "string", "default": "python3", "description": "Interpréteur Python 3.11 ou plus utilisé pour lancer le moteur."},
+        "forge.enginePath": {"type": "string", "default": "", "description": "Dossier de Forge-my-Project (contenant server.py). Vide : dépôt parent de l'extension en développement."}
+      }
+    }
+  },
+  "scripts": {"test": "node --test test/*.test.js"}
+}
