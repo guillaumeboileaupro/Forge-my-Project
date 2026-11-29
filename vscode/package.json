@@ -2,7 +2,7 @@
   "name": "forge-my-project",
   "displayName": "Forge-my-Project",
   "description": "Prépare l'environnement d'un projet dans le workspace avec le moteur local Forge-my-Project.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "forge-local",
   "private": true,
   "license": "UNLICENSED",

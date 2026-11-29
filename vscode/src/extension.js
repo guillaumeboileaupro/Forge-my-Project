@@ -1,13 +1,15 @@
 // @ts-check
 'use strict';
 // Extension VS Code de Forge-my-Project (LT01-03) : commandes de demarrage, d'arret et d'etat du moteur.
-// LT01-04 : vue laterale (questionnaire, apercu, diagnostics). L'ecriture dans le workspace arrive avec LT01-05.
+// LT01-04 : vue laterale (questionnaire, apercu, diagnostics). LT01-05 : apercu et diff des fichiers, comparaison
+// avec le workspace et ecriture apres confirmation modale (destination toujours le workspace).
 
 const fs = require('node:fs');
 const path = require('node:path');
 const vscode = require('vscode');
 const {start, EngineError} = require('./engine');
 const {ForgePanel, VIEW_ID} = require('./panel');
+const preview = require('./preview');
 
 /** @type {any} moteur demarre (classe Engine de engine.js) ou null */
 let engine = null;
@@ -52,6 +54,18 @@ async function stopEngine() {
   if (current) await current.stop();
 }
 
+/** Confirmation modale de VS Code avant toute ecriture : la vue ne peut pas la contourner. */
+async function confirmWrite(body) {
+  const files = body.files && typeof body.files === 'object' ? Object.keys(body.files).length : 0;
+  const decisions = body.decisions && typeof body.decisions === 'object' ? Object.values(body.decisions) : [];
+  const replaced = decisions.filter(item => item && item.action !== 'keep').length;
+  const choice = await vscode.window.showWarningMessage(
+    `Écrire dans ${body.destination} ? ${files} fichier(s) prévus, ${replaced} remplacement(s) ou fusion(s). `
+    + 'Les fichiers remplacés sont sauvegardés dans .forge-backup/ ; rien n\'est écrit hors du workspace.',
+    {modal: true}, 'Écrire');
+  return choice === 'Écrire';
+}
+
 function report(error, output) {
   const message = error instanceof EngineError ? error.message : `Erreur inattendue : ${error && error.message}`;
   output.appendLine(message);
@@ -61,8 +75,13 @@ function report(error, output) {
 /** @param {import('vscode').ExtensionContext} context */
 function activate(context) {
   const output = vscode.window.createOutputChannel('Forge-my-Project');
-  context.subscriptions.push(output,
-    vscode.window.registerWebviewViewProvider(VIEW_ID, new ForgePanel(context, () => startEngine(context, output))),
+  const previews = preview.register(vscode, workspaceFolder);
+  context.subscriptions.push(output, previews.provider,
+    vscode.window.registerWebviewViewProvider(VIEW_ID, new ForgePanel(context, () => startEngine(context, output), {
+      workspace: workspaceFolder,
+      confirm: body => confirmWrite(body),
+      preview: message => previews.handle(message),
+    })),
     vscode.commands.registerCommand('forge.open', () => vscode.commands.executeCommand(`${VIEW_ID}.focus`)),
     vscode.commands.registerCommand('forge.start', async () => {
       try {

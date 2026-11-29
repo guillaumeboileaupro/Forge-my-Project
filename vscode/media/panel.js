@@ -2,6 +2,8 @@
 'use strict';
 // Vue integree « Forge » (LT01-04) : rendu du questionnaire, apercu du plan et diagnostics. Aucun acces reseau :
 // chaque requete est un message vers l'extension (passerelle). Textes inseres par textContent uniquement.
+// LT01-05 : apercu et diff des fichiers, validation, comparaison avec le workspace, decisions de conflit et
+// ecriture ; la destination et la confirmation finale appartiennent a l'extension, jamais a cette vue.
 (function () {
   // @ts-ignore fourni par VS Code dans la vue integree
   const host = acquireVsCodeApi();
@@ -9,6 +11,16 @@
   const Model = window.ForgeModel;
   const DEBOUNCE_MS = 400;
   const SEVERITY = {error: 'erreur', warning: 'avertissement', info: 'info'};
+  const STATUS = {new: 'nouveau', identical: 'identique', conflict: 'conflit', blocked: 'bloqué'};
+  const ACTIONS = [['keep', 'Conserver le fichier du workspace'], ['replace', 'Remplacer (sauvegarde)'],
+    ['auto', 'Fusion automatique']];
+  const OPERATIONS = {created: 'créé', replaced: 'remplacé', merged: 'fusionné', kept: 'conservé', identical: 'identique',
+    'rolled-back': 'annulé'};
+  let plan = null; // derniere reponse /api/plan appliquee (contenus, controles NON VERIFIE)
+  let comparison = null; // derniere comparaison du workspace (jeton, entrees)
+  let assessment = null; // controles NON VERIFIE a confirmer
+  let decisions = {};
+  let busy = false;
   const pending = new Map();
   let sequence = 0;
   let catalog = null;
@@ -49,6 +61,7 @@
 
   // --- Questionnaire -----------------------------------------------------------------
   function changed(rerender = true) {
+    resetWrite('Configuration modifiée : comparer à nouveau avant d\'écrire.');
     const removed = Model.prune(catalog, answers);
     save();
     if (rerender) render();
@@ -140,11 +153,172 @@
       el('section', {'aria-labelledby': 'h-preview'}, el('h2', {id: 'h-preview', text: 'Aperçu'}),
         el('p', {id: 'validation', role: 'status', 'data-state': 'idle'}),
         el('ul', {id: 'diagnostics', 'aria-label': 'Diagnostics'}),
-        el('details', {id: 'files-box'}, el('summary', {id: 'files-summary', text: 'Fichiers prévus'}), el('ul', {id: 'files'}))));
+        el('details', {id: 'files-box'}, el('summary', {id: 'files-summary', text: 'Fichiers prévus'}), el('ul', {id: 'files'}))),
+      writeSection());
+    if (plan) { renderFiles(); renderAssessment(); }
+    updateWrite();
     if (focused) {
       const again = document.getElementById(focused);
       if (again) again.focus();
     }
+  }
+
+  // --- Ecriture dans le workspace (LT01-05) -------------------------------------------
+  function writeSection() {
+    const compare = el('button', {type: 'button', id: 'write-compare', text: 'Valider et comparer avec le workspace'});
+    compare.addEventListener('click', compareWorkspace);
+    const apply = el('button', {type: 'button', id: 'write-apply', class: 'primary', text: 'Écrire dans le workspace'});
+    apply.addEventListener('click', applyWrite);
+    return el('section', {'aria-labelledby': 'h-write'}, el('h2', {id: 'h-write', text: 'Écriture dans le workspace'}),
+      el('p', {class: 'hint', text: "Rien n'est écrit avant la comparaison, vos décisions et la confirmation de VS Code. "
+        + 'Les fichiers remplacés sont sauvegardés dans .forge-backup/.'}),
+      el('div', {id: 'unverified'}), compare, el('p', {id: 'write-status', role: 'status'}),
+      el('ul', {id: 'entries', 'aria-label': 'Comparaison avec le workspace'}), apply,
+      el('ul', {id: 'write-report', 'aria-label': "Rapport d'écriture"}));
+  }
+
+  function setWriteStatus(text) {
+    const node = document.getElementById('write-status');
+    if (node) node.textContent = text;
+  }
+
+  const items = () => (assessment ? assessment.items : []);
+  const blocking = () => Boolean(assessment && assessment.blocking.length);
+  const acknowledged = () => !items().length || (!blocking() && Boolean(document.getElementById('ack') && document.getElementById('ack').checked));
+
+  function resetWrite(message) {
+    const had = comparison !== null;
+    comparison = null;
+    decisions = {};
+    const entries = document.getElementById('entries');
+    if (entries) entries.replaceChildren();
+    if (had && message) setWriteStatus(message);
+    updateWrite();
+  }
+
+  function updateWrite() {
+    const compare = document.getElementById('write-compare');
+    const apply = document.getElementById('write-apply');
+    if (!compare || !apply) return;
+    const ready = Boolean(plan) && document.getElementById('validation').dataset.state === 'valid';
+    compare.disabled = busy || !ready || blocking() || !acknowledged();
+    const pending = comparison ? comparison.entries.filter(e => e.status === 'conflict' && !decisions[e.path]).length : 0;
+    apply.disabled = busy || !comparison || pending > 0 || comparison.summary.blocked > 0 || !comparison.destination.writable || !acknowledged();
+  }
+
+  function renderAssessment() {
+    const box = document.getElementById('unverified');
+    box.replaceChildren();
+    if (!items().length) return;
+    box.append(el('p', {text: `Contrôles à confirmer : ${assessment.counts.non_verifie} NON VERIFIE, ${assessment.counts.avertissements} avertissement(s).`}),
+      el('ul', {}, ...assessment.items.map(item => el('li', {class: item.critical ? 'diag-error' : 'diag-warning'},
+        el('strong', {text: `${item.status}${item.critical ? ' - CRITIQUE' : ''}`}), ` ${item.name} — ${item.reason}`))));
+    if (blocking()) {
+      box.append(el('p', {class: 'error', text: `Écriture bloquée : ${assessment.blocking.length} contrôle(s) critique(s) NON VERIFIE.`}));
+      return;
+    }
+    const ack = el('input', {type: 'checkbox', id: 'ack'});
+    ack.addEventListener('change', () => { resetWrite(''); updateWrite(); });
+    box.append(el('label', {class: 'choice', for: 'ack'}, ack,
+      ` J'ai lu ces ${assessment.items.length} élément(s) : ils restent NON VERIFIE, la confirmation ne vaut pas réussite.`));
+  }
+
+  function renderFiles() {
+    const files = plan.graph.files;
+    document.getElementById('files').replaceChildren(...files.map(file => {
+      const button = el('button', {type: 'button', class: 'link mono', 'data-path': file.path, text: file.path,
+                                   'aria-label': `Ouvrir l'aperçu de ${file.path}`});
+      button.addEventListener('click', () => host.postMessage({type: 'show', path: file.path, content: plan.contents[file.path]}));
+      return el('li', {}, button);
+    }));
+    document.getElementById('files-summary').textContent = `Fichiers prévus (${files.length})`;
+  }
+
+  function files() {
+    return Object.assign({}, plan.contents);
+  }
+
+  async function compareWorkspace() {
+    busy = true;
+    updateWrite();
+    setWriteStatus('Validation des contenus puis comparaison avec le workspace (aucune écriture)…');
+    const snapshot = Model.config(answers);
+    const validated = await call('validate', {config: snapshot, files: files()});
+    if (!validated.ok || validated.status !== 200) {
+      busy = false;
+      setWriteStatus(`Validation refusée : ${validated.error || (validated.body && validated.body.error) || 'contenus refusés'}`);
+      updateWrite();
+      return;
+    }
+    const reply = await call('compare', {config: snapshot, files: files()});
+    busy = false;
+    if (!reply.ok || reply.status !== 200) {
+      setWriteStatus(`Comparaison refusée : ${reply.error || (reply.body && reply.body.error) || 'workspace refusé'}`);
+      updateWrite();
+      return;
+    }
+    const next = reply.body.unverified;
+    if (next && (!assessment || next.token !== assessment.token || next.items.length !== assessment.items.length)) {
+      assessment = next;
+      renderAssessment();
+      setWriteStatus('Les contrôles régénérés ont changé : relire la liste, confirmer puis comparer à nouveau.');
+      updateWrite();
+      return;
+    }
+    comparison = reply.body;
+    decisions = {};
+    renderEntries();
+    const s = comparison.summary;
+    setWriteStatus(`${comparison.destination.exists ? 'Workspace existant' : 'Nouveau dossier'}`
+      + `${comparison.destination.writable ? '' : ' (NON accessible en écriture)'} : ${s.new} nouveau(x), ${s.identical} identique(s), `
+      + `${s.conflict} conflit(s), ${s.blocked} bloqué(s). Aucune écriture effectuée.`);
+    updateWrite();
+  }
+
+  function renderEntries() {
+    document.getElementById('entries').replaceChildren(...comparison.entries.map((entry, index) => {
+      const item = el('li', {'data-entry': entry.path, 'data-status': entry.status},
+        el('span', {class: 'mono', text: entry.path}), ` — ${STATUS[entry.status] || entry.status}`);
+      if (entry.status === 'conflict') {
+        const set = el('fieldset', {}, el('legend', {text: `Décision pour ${entry.path}`}));
+        for (const [value, label] of ACTIONS) {
+          if (value === 'auto' && entry.auto_merge === null) continue;
+          const input = el('input', {type: 'radio', name: `decision-${index}`, value, id: `decision-${index}-${value}`});
+          input.addEventListener('change', () => { decisions[entry.path] = {action: value}; updateWrite(); });
+          set.append(el('label', {class: 'choice', for: input.id}, input, ` ${label}`));
+        }
+        const diff = el('button', {type: 'button', class: 'link', text: 'Voir le diff', 'aria-label': `Voir le diff de ${entry.path}`});
+        diff.addEventListener('click', () => host.postMessage({type: 'diff', path: entry.path, content: plan.contents[entry.path]}));
+        item.append(set, diff);
+      }
+      return item;
+    }));
+  }
+
+  async function applyWrite() {
+    busy = true;
+    updateWrite();
+    setWriteStatus('Confirmation demandée par VS Code…');
+    const reply = await call('apply', {config: Model.config(answers), files: files(), token: comparison.token,
+      decisions, confirm: true, acknowledge: items().length ? assessment.token : undefined});
+    busy = false;
+    if (reply.cancelled) { setWriteStatus(reply.error); updateWrite(); return; }
+    const body = reply.body || {};
+    if (reply.ok && reply.status === 200) {
+      const operations = body.report.operations || [];
+      document.getElementById('write-report').replaceChildren(...operations.map(op =>
+        el('li', {'data-op': op.action, text: `${OPERATIONS[op.action] || op.action} : ${op.path}`})));
+      resetWrite('');
+      setWriteStatus(`Écriture terminée dans le workspace : ${operations.length} opération(s).`
+        + (body.report.backup ? ` Sauvegarde : ${body.report.backup}.` : ''));
+      return;
+    }
+    if (reply.status === 409 && body.confirmation_required) {
+      assessment = body.unverified;
+      renderAssessment();
+    }
+    resetWrite('');
+    setWriteStatus(`Écriture refusée : ${reply.error || body.error || 'erreur inconnue'} Aucune modification conservée.`);
   }
 
   // --- Apercu ------------------------------------------------------------------------
@@ -161,6 +335,7 @@
     const gaps = Model.missing(catalog, answers);
     if (gaps.length) { setValidation('idle', `À compléter : ${gaps.join(', ')}.`); return; }
     setValidation('stale', 'Aperçu en attente de la saisie…');
+    updateWrite();
     timer = setTimeout(requestPlan, DEBOUNCE_MS);
   }
 
@@ -175,15 +350,19 @@
     document.getElementById('diagnostics').replaceChildren(...diagnostics.map(item =>
       el('li', {class: `diag diag-${item.severity}`}, el('strong', {text: SEVERITY[item.severity] || item.severity}), ` ${item.message}`)));
     if (reply.status !== 200 || !body.graph) {
+      plan = null;
       setValidation('invalid', body.error || 'Configuration refusée par le moteur.');
       document.getElementById('files').replaceChildren();
+      updateWrite();
       return;
     }
-    const files = body.graph.files;
-    document.getElementById('files').replaceChildren(...files.map(file => el('li', {class: 'mono', text: file.path})));
-    document.getElementById('files-summary').textContent = `Fichiers prévus (${files.length})`;
+    plan = body;
+    const same = assessment && body.unverified && assessment.token === body.unverified.token;
+    if (!same) { assessment = body.unverified || null; renderAssessment(); }
+    renderFiles();
     const errors = diagnostics.filter(item => item.severity === 'error').length;
-    setValidation(errors ? 'invalid' : 'valid', `Aperçu à jour : ${files.length} fichier(s)` + (errors ? `, ${errors} erreur(s) bloquante(s).` : '.'));
+    setValidation(errors ? 'invalid' : 'valid', `Aperçu à jour : ${plan.graph.files.length} fichier(s)` + (errors ? `, ${errors} erreur(s) bloquante(s).` : '.'));
+    updateWrite();
   }
 
   // --- Demarrage ---------------------------------------------------------------------

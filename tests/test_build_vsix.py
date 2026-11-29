@@ -36,7 +36,8 @@ class BuildVsixTests(unittest.TestCase):
                                                  "extension/media/model.js", "extension/media/panel.css",
                                                  "extension/media/panel.js", "extension/package.json",
                                                  "extension/src/bridge.js", "extension/src/engine.js",
-                                                 "extension/src/extension.js", "extension/src/panel.js"])
+                                                 "extension/src/extension.js", "extension/src/panel.js",
+                                                 "extension/src/preview.js"])
             self.assertEqual(archive.read("extension/package.json"), (ROOT / "vscode" / "package.json").read_bytes())
             manifest = ElementTree.fromstring(archive.read("extension.vsixmanifest"))
             identity = manifest.find(f"{VSX}Metadata/{VSX}Identity")

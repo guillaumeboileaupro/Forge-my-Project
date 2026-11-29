@@ -1,30 +1,51 @@
 // @ts-check
 'use strict';
-// Passerelle entre la vue integree et le moteur (LT01-04). La vue n'a aucun acces reseau : elle envoie des
-// messages `{id, route}` ; seules les routes en lecture listees ici sont relayees, avec le jeton de session.
-// Ecriture, archive et reseau tiers arrivent avec LT01-05 et LT01-06, chacun ajoute explicitement.
+// Passerelle entre la vue integree et le moteur (LT01-04, LT01-05). La vue n'a aucun acces reseau et n'est pas
+// une source de confiance : elle envoie des messages `{id, route, body}` ; seules les routes listees ici sont
+// relayees, avec le jeton de session. Pour la comparaison et l'ecriture, la destination est toujours le
+// workspace, fixee par l'extension ; l'ecriture exige en plus une confirmation modale de VS Code.
 
 const ROUTES = {
   catalog: {method: 'GET', path: '/api/catalog'},
   plan: {method: 'POST', path: '/api/plan', body: true},
   profiles: {method: 'GET', path: '/api/profiles'},
   answers: {method: 'POST', path: '/api/answers/validate', body: true},
+  validate: {method: 'POST', path: '/api/files/validate', body: true},
+  compare: {method: 'POST', path: '/api/write/compare', body: true, destination: true},
+  apply: {method: 'POST', path: '/api/write/apply', body: true, destination: true, confirm: true},
 };
 
 /**
  * Traite un message de la vue ; retourne la reponse a poster, ou null si le message est ignore.
  * @param {any} message
  * @param {() => Promise<any>} getEngine moteur demarre a la demande
+ * @param {{workspace?: () => string, confirm?: (body: any) => Promise<boolean>}} [options]
  */
-async function handle(message, getEngine) {
+async function handle(message, getEngine, options = {}) {
   if (!message || typeof message !== 'object' || message.type !== 'request' || !Number.isInteger(message.id)) return null;
   const reply = (payload) => Object.assign({type: 'reply', id: message.id}, payload);
   const route = Object.prototype.hasOwnProperty.call(ROUTES, message.route) ? ROUTES[message.route] : null;
   if (!route) return reply({ok: false, error: `Action non autorisée : ${String(message.route).slice(0, 40)}`});
-  if (route.body && (!message.body || typeof message.body !== 'object')) return reply({ok: false, error: 'Requête sans contenu.'});
+  if (route.body && (!message.body || typeof message.body !== 'object' || Array.isArray(message.body))) {
+    return reply({ok: false, error: 'Requête sans contenu.'});
+  }
+  let body = route.body ? message.body : undefined;
+  if (route.destination) {
+    if (Object.prototype.hasOwnProperty.call(body, 'destination')) {
+      return reply({ok: false, error: "Destination refusée : elle est fixée par l'extension (workspace)."});
+    }
+    const workspace = options.workspace ? options.workspace() : '';
+    if (!workspace) return reply({ok: false, error: 'Aucun dossier de workspace ouvert.'});
+    body = Object.assign({}, body, {destination: workspace});
+  }
+  if (route.confirm) {
+    if (body.confirm !== true || !options.confirm || !(await options.confirm(body))) {
+      return reply({ok: false, cancelled: true, error: 'Écriture annulée : aucune modification.'});
+    }
+  }
   try {
     const engine = await getEngine();
-    const response = await engine.request(route.method, route.path, route.body ? message.body : undefined);
+    const response = await engine.request(route.method, route.path, body);
     return reply({ok: true, status: response.status, body: response.body});
   } catch (error) {
     return reply({ok: false, error: error && error.message ? error.message : 'moteur indisponible'});

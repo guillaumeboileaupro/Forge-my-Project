@@ -5,6 +5,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 ## [Unreleased]
 
 ### Ajoute
+- Extension VS Code : apercu des fichiers en lecture seule, diff avec le workspace, comparaison, decisions de conflit et ecriture dans le workspace apres confirmation modale ; destination imposee par l'extension (LT01-05).
 - Extension VS Code : vue laterale avec questionnaire compact, apercu du plan et diagnostics, sans acces reseau dans la vue integree ; seules les routes en lecture sont relayees au moteur (LT01-04).
 - Squelette de l'extension VS Code privee (`vscode/`, JavaScript sans dependance npm) : moteur lance en processus enfant avec port libre, jeton de session et ecriture limitee au workspace, commandes Demarrer, Arreter et Etat ; VSIX reproductible par `scripts/build_vsix.py` (LT01-03).
 - API locale : version du contrat (`GET /api/version`), jeton de session facultatif `FORGE_SESSION_TOKEN` exige en `X-Forge-Token` quand il est defini, et `server.py --port 0` qui annonce le port choisi ; base de l'extension VS Code (LT01-02).

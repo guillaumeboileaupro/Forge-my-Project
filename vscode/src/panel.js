@@ -32,10 +32,12 @@ class ForgePanel {
   /**
    * @param {import('vscode').ExtensionContext} context
    * @param {() => Promise<any>} getEngine
+   * @param {{workspace?: () => string, confirm?: (body: any) => Promise<boolean>, preview?: (message: any) => Promise<boolean>}} [options]
    */
-  constructor(context, getEngine) {
+  constructor(context, getEngine, options = {}) {
     this.media = vscode.Uri.joinPath(context.extensionUri, 'media');
     this.getEngine = getEngine;
+    this.options = options;
   }
 
   /** @param {import('vscode').WebviewView} view */
@@ -43,7 +45,12 @@ class ForgePanel {
     view.webview.options = {enableScripts: true, localResourceRoots: [this.media]};
     view.webview.html = html(view.webview, this.media);
     view.webview.onDidReceiveMessage(async message => {
-      const reply = await handle(message, this.getEngine);
+      // Apercu et diff (LT01-05) : documents virtuels en lecture seule, chemin controle par preview.js.
+      if (message && (message.type === 'show' || message.type === 'diff')) {
+        if (this.options.preview) await this.options.preview(message);
+        return;
+      }
+      const reply = await handle(message, this.getEngine, this.options);
       if (reply) view.webview.postMessage(reply);
     });
   }
