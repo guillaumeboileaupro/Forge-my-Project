@@ -3,7 +3,9 @@
 // Passerelle entre la vue integree et le moteur (LT01-04, LT01-05). La vue n'a aucun acces reseau et n'est pas
 // une source de confiance : elle envoie des messages `{id, route, body}` ; seules les routes listees ici sont
 // relayees, avec le jeton de session. Pour la comparaison et l'ecriture, la destination est toujours le
-// workspace, fixee par l'extension ; l'ecriture exige en plus une confirmation modale de VS Code.
+// workspace, fixee par l'extension ; l'ecriture exige en plus une confirmation modale de VS Code. LT01-06 : skills
+// externes, verification en ligne (options verify et skills transmises telles quelles au moteur) et preparation
+// de la commande de protection de branche (jamais executee).
 
 const ROUTES = {
   catalog: {method: 'GET', path: '/api/catalog'},
@@ -13,6 +15,10 @@ const ROUTES = {
   validate: {method: 'POST', path: '/api/files/validate', body: true},
   compare: {method: 'POST', path: '/api/write/compare', body: true, destination: true},
   apply: {method: 'POST', path: '/api/write/apply', body: true, destination: true, confirm: true},
+  // LT01-06 : actions reseau explicites (GitHub en lecture), jamais declenchees sans clic de l'utilisateur.
+  skillsSearch: {method: 'POST', path: '/api/skills/search', body: true},
+  skillsVerify: {method: 'POST', path: '/api/skills/verify', body: true},
+  protection: {method: 'POST', path: '/api/github/protection/prepare', body: true},
 };
 
 /**

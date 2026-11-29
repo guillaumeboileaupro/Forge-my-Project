@@ -81,6 +81,7 @@ function activate(context) {
       workspace: () => (engine && engine.workspace) || workspaceFolder(), // chemin reel, liens resolus
       confirm: body => confirmWrite(body),
       preview: message => previews.handle(message),
+      copy: text => vscode.env.clipboard.writeText(text),
     })),
     vscode.commands.registerCommand('forge.open', () => vscode.commands.executeCommand(`${VIEW_ID}.focus`)),
     vscode.commands.registerCommand('forge.start', async () => {

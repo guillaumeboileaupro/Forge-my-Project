@@ -32,7 +32,8 @@ class ForgePanel {
   /**
    * @param {import('vscode').ExtensionContext} context
    * @param {() => Promise<any>} getEngine
-   * @param {{workspace?: () => string, confirm?: (body: any) => Promise<boolean>, preview?: (message: any) => Promise<boolean>}} [options]
+   * @param {{workspace?: () => string, confirm?: (body: any) => Promise<boolean>, preview?: (message: any) => Promise<boolean>,
+   *          copy?: (text: string) => Promise<void>}} [options]
    */
   constructor(context, getEngine, options = {}) {
     this.media = vscode.Uri.joinPath(context.extensionUri, 'media');
@@ -48,6 +49,11 @@ class ForgePanel {
       // Apercu et diff (LT01-05) : documents virtuels en lecture seule, chemin controle par preview.js.
       if (message && (message.type === 'show' || message.type === 'diff')) {
         if (this.options.preview) await this.options.preview(message);
+        return;
+      }
+      // Copie de la commande de protection de branche (LT01-06) : texte borne, jamais execute.
+      if (message && message.type === 'copy') {
+        if (this.options.copy && typeof message.text === 'string' && message.text.length <= 20000) await this.options.copy(message.text);
         return;
       }
       const reply = await handle(message, this.getEngine, this.options);

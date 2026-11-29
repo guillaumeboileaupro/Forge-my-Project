@@ -66,7 +66,8 @@ test('the bridge relays only the read routes, with the engine started on demand'
   const log = [];
   let starts = 0;
   const getEngine = async () => { starts += 1; return fakeEngine(log); };
-  assert.deepEqual(Object.keys(ROUTES).sort(), ['answers', 'apply', 'catalog', 'compare', 'plan', 'profiles', 'validate']);
+  assert.deepEqual(Object.keys(ROUTES).sort(), ['answers', 'apply', 'catalog', 'compare', 'plan', 'profiles', 'protection',
+    'skillsSearch', 'skillsVerify', 'validate']);
   const ok = await handle({type: 'request', id: 1, route: 'plan', body: {config: {}}}, getEngine);
   assert.deepEqual(ok, {type: 'reply', id: 1, ok: true, status: 200, body: {ok: true}});
   assert.deepEqual(log, [['POST', '/api/plan', {config: {}}]]);
@@ -157,6 +158,18 @@ test('the view page has no network access and loads only the extension scripts',
 test('the view scripts never reach the network nor inject HTML', () => {
   for (const name of ['panel.js', 'model.js']) {
     const source = fs.readFileSync(path.join(REPO, 'vscode', 'media', name), 'utf8');
-    assert.doesNotMatch(source, /fetch\(|XMLHttpRequest|WebSocket|innerHTML|outerHTML|insertAdjacentHTML|eval\(|new Function|https?:\/\//, name);
+    assert.doesNotMatch(source, /fetch\(|XMLHttpRequest|WebSocket|innerHTML|outerHTML|insertAdjacentHTML|eval\(|new Function/, name);
+    // Seul lien externe : l'examen d'un skill sur GitHub au commit approuve (navigation ouverte par VS Code).
+    assert.deepEqual([...source.matchAll(/https?:\/\/[^/`'"]+/g)].map(m => m[0]), name === 'panel.js' ? ['https://github.com'] : [], name);
   }
+});
+
+test('skill approvals are restored only with the five exact text fields', () => {
+  const good = {repository: 'owner/skills', commit: 'a'.repeat(40), path: 'skills', name: 'demo', digest: 'sha256:' + 'b'.repeat(64)};
+  const restored = Model.restore(CATALOG, {external_skills: [good, Object.assign({}, good, {extra: 'x'}), {name: 'x'},
+    Object.assign({}, good, {commit: 42}), 'texte']});
+  assert.deepEqual(restored.external_skills, [good]);
+  assert.notEqual(restored.external_skills[0], good); // copie
+  assert.deepEqual(Model.config(restored).external_skills, [good]);
+  assert.equal(Model.skillKey(good), 'owner/skills|skills|demo|' + 'a'.repeat(40));
 });

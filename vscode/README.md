@@ -1,4 +1,4 @@
-# Extension VS Code Forge-my-Project (préversion LT01-05)
+# Extension VS Code Forge-my-Project (préversion LT01-06)
 
 Extension privée, Linux, installée par fichier VSIX (cadrage : `docs/LT01_VSCODE_SCOPING.md`). Aucune dépendance npm.
 
@@ -14,6 +14,11 @@ Vue latérale « Forge-my-Project » (barre d'activité) : questionnaire compact
 
 La destination est toujours le dossier du workspace, fixée par l'extension : la vue ne peut ni la choisir ni contourner la confirmation.
 
+Parité avec le moteur (LT01-06), toujours sur action explicite :
+- contrôles en ligne (packages, versions, vulnérabilités, serveurs MCP ; skills) appliqués au plan, puis transmis à la validation, la comparaison et l'écriture, et retirés à toute modification ;
+- skills externes : recherche GitHub, approbation après examen (case obligatoire pour une source non reconnue), refus, retrait, vérification des approbations ; lien d'examen au commit approuvé ;
+- protection de branche GitHub : commande préparée en lecture seule, copiable, jamais exécutée.
+
 Commandes (palette, catégorie « Forge ») : ouvrir le questionnaire, démarrer, arrêter, état du moteur.
 
 Réglages : `forge.pythonPath` (Python 3.11+), `forge.enginePath` (dossier de Forge-my-Project).
@@ -21,6 +26,6 @@ Réglages : `forge.pythonPath` (Python 3.11+), `forge.enginePath` (dossier de Fo
 - Tests : `node --test vscode/test/*.test.js` (Node 18+).
 - Vue dans Firefox (page réelle, API VS Code simulée) : `FORGE_E2E=1 python3 -m unittest tests.test_e2e_vscode_view_firefox`.
 - VSIX : `python3 scripts/build_vsix.py` (fichier écrit dans `.tmp-vsix/`, ignoré par Git).
-- Installation locale : `code --install-extension .tmp-vsix/forge-my-project-0.3.0.vsix`.
+- Installation locale : `code --install-extension .tmp-vsix/forge-my-project-0.4.0.vsix`.
 
 Usage privé (aucune publication, cf. décision LT-01 du 29/11/2026).
