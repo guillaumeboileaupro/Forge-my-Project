@@ -16,10 +16,10 @@ from xml.sax.saxutils import escape, quoteattr
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "vscode"
-INCLUDED = ("package.json", "README.md", "src")
+INCLUDED = ("package.json", "README.md", "src", "media")
 FIXED_DATE = (2026, 1, 1, 0, 0, 0)
 MEDIA = {".json": "application/json", ".js": "application/javascript", ".md": "text/markdown",
-         ".vsixmanifest": "text/xml"}
+         ".css": "text/css", ".svg": "image/svg+xml", ".vsixmanifest": "text/xml"}
 
 
 def files():

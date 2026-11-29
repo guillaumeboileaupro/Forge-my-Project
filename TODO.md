@@ -498,13 +498,19 @@ Activation decidee par le proprietaire le 29/11/2026, avant la stabilisation de 
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
 | LT01-01 | Cadrage: UX dans VS Code, cas d'usage, limites, risques, specifications | Claude | - | 2 j | 0 h 03 (Claude) | non renseigne | non calculable | DONE | PR #61 fusionnee (038ec61) ; decisions validees le 29/11 (option C, VSIX prive Linux, version + jeton, Claude seul) |
 | LT01-02 | Contrat stable du moteur Python (API locale versionnee), compatibilite et tests | Claude | LT01-01 | 3 j | 0 h 03 (Claude) | non renseigne | non calculable | DONE | Contrats et tests d'integration PASS |
-| LT01-03 | Squelette extension JavaScript sans dependance (decision du 29/11), activation, commandes, packaging VSIX | Claude | LT01-02 | 3 j | 0 h 03 (Claude) | non renseigne | non calculable | IN PROGRESS | Extension installable en local |
-| LT01-04 | Interface VS Code: vue laterale, questionnaire, etat, diagnostics, preferences | Claude | LT01-03 | 4 j | - | - | - | TODO | Parcours de configuration fonctionnel |
+| LT01-03 | Squelette extension JavaScript sans dependance (decision du 29/11), activation, commandes, packaging VSIX | Claude | LT01-02 | 3 j | 0 h 03 (Claude) | non renseigne | non calculable | DONE | Extension installable en local |
+| LT01-04 | Interface VS Code: vue laterale, questionnaire, etat, diagnostics, preferences | Claude | LT01-03 | 4 j | 0 h 05 (Claude) | non renseigne | non calculable | IN PROGRESS | Parcours de configuration fonctionnel |
 | LT01-05 | Integration workspace: apercu, diff, confirmation et ecriture securisee | Claude | LT01-04 | 4 j | - | - | - | TODO | Tests de conflits, backups et rollback PASS |
 | LT01-06 | Skills/MCP/catalogues, verification et interactions Git/agents | Claude | LT01-04 | 3 j | - | - | - | TODO | Parite avec le moteur existant |
 | LT01-07 | E2E extension, securite Webview, accessibilite, performances, tests Linux | Claude | LT01-05, LT01-06 | 3 j | - | - | - | TODO | Recette VS Code sans regression |
 | LT01-08 | Documentation, installation, build VSIX, support et revue finale | Claude | LT01-07 | 2 j | - | - | - | TODO | Livraison locale testee |
 | **Total** | | | | **24 j** (+ 20 a 30 % de reserve) | | | | | |
+
+### LT01-04 - 29 novembre 2026 (Claude Code, branche feat/lt01-04-side-view)
+- Livre: vue laterale « Forge-my-Project » (barre d'activite) : questionnaire compact (profil, nom, type, technologies avec prerequis, conflits et versions, agents, securite, serveurs MCP), apercu du plan differe de 400 ms (reponse ancienne ignoree), diagnostics, fichiers prevus, etat de la vue restaure et revalide champ par champ ; theme de VS Code (variables `--vscode-*`). Vue integree sans acces reseau (CSP `default-src 'none'`, scripts et styles de l'extension seulement) ; passerelle `bridge.js` limitee aux routes en lecture `catalog`, `plan`, `profiles`, `answers`, moteur demarre a la demande. Commande « Ouvrir le questionnaire ». VSIX 0.2.0 (media inclus). PR #63 fusionnee : LT01-03 DONE.
+- Tests: `vscode/test/view.test.js` (7 : modele avec le vrai catalogue, passerelle et routes refusees dont `__proto__`, page sans reseau ni inline, scripts sans requete ni injection) ; activation mise a jour ; `tests/test_e2e_vscode_view_firefox.py` (3, Firefox reel : vraie page, API VS Code simulee, moteur reel : prerequis, apercu, diagnostics, retrait signale, etat restaure, profil, libelles) ; `tests/test_build_vsix.py` mis a jour. 1 mutation (prune retire de la vue) detectee. 16 tests Node, suite Python OK.
+- Execution IA mesuree (horloge, pas du temps humain): 11 h 23 -> 11:28 (0 h 05). Temps humain reel: non renseigne.
+- Reste dans LT01-04: preferences propres a l'extension si necessaire ; recette dans VS Code reel (LT01-07, installation du VSIX par le proprietaire).
 
 ### LT01-03 - 29 novembre 2026 (Claude Code, branche feat/lt01-03-extension-skeleton)
 - Decision du proprietaire (29/11): JavaScript sans dependance npm (controle `// @ts-check`, tests `node --test`, VSIX construit en Python) plutot que TypeScript et @vscode/vsce.

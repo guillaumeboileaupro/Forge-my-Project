@@ -1,12 +1,13 @@
 // @ts-check
 'use strict';
 // Extension VS Code de Forge-my-Project (LT01-03) : commandes de demarrage, d'arret et d'etat du moteur.
-// Le questionnaire et l'ecriture dans le workspace arrivent avec LT01-04 et LT01-05.
+// LT01-04 : vue laterale (questionnaire, apercu, diagnostics). L'ecriture dans le workspace arrive avec LT01-05.
 
 const fs = require('node:fs');
 const path = require('node:path');
 const vscode = require('vscode');
 const {start, EngineError} = require('./engine');
+const {ForgePanel, VIEW_ID} = require('./panel');
 
 /** @type {any} moteur demarre (classe Engine de engine.js) ou null */
 let engine = null;
@@ -61,6 +62,8 @@ function report(error, output) {
 function activate(context) {
   const output = vscode.window.createOutputChannel('Forge-my-Project');
   context.subscriptions.push(output,
+    vscode.window.registerWebviewViewProvider(VIEW_ID, new ForgePanel(context, () => startEngine(context, output))),
+    vscode.commands.registerCommand('forge.open', () => vscode.commands.executeCommand(`${VIEW_ID}.focus`)),
     vscode.commands.registerCommand('forge.start', async () => {
       try {
         const started = await startEngine(context, output);

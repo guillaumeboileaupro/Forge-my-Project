@@ -15,9 +15,13 @@ function fakeVscode(workspace, settings) {
   const commands = new Map();
   const messages = [];
   const output = [];
+  const views = new Map();
   return {
-    commands: {registerCommand: (id, run) => { commands.set(id, run); return {dispose() {}}; }},
+    commands: {registerCommand: (id, run) => { commands.set(id, run); return {dispose() {}}; },
+               executeCommand: id => { messages.push(['execute', id]); }},
+    Uri: {joinPath: (base, ...parts) => ({fsPath: path.join(base.fsPath, ...parts)})},
     window: {
+      registerWebviewViewProvider: (id, provider) => { views.set(id, provider); return {dispose() {}}; },
       createOutputChannel: () => ({appendLine: line => output.push(line), dispose() {}}),
       showInformationMessage: text => { messages.push(['info', text]); },
       showErrorMessage: text => { messages.push(['error', text]); },
@@ -27,7 +31,7 @@ function fakeVscode(workspace, settings) {
       getConfiguration: () => ({get: (key, fallback) => (key in settings ? settings[key] : fallback)}),
       onDidChangeWorkspaceFolders: () => ({dispose() {}}),
     },
-    commandsMap: commands, messages, output,
+    commandsMap: commands, messages, output, views,
   };
 }
 
@@ -49,9 +53,12 @@ test('activation registers the commands, starts the engine in the workspace and 
   t.after(() => fs.rmSync(workspace, {recursive: true, force: true}));
   const vscode = fakeVscode(workspace, {pythonPath: PYTHON, enginePath: REPO});
   const extension = loadExtension(vscode);
-  const context = {subscriptions: [], extensionPath: path.join(REPO, 'vscode')};
+  const context = {subscriptions: [], extensionPath: path.join(REPO, 'vscode'), extensionUri: {fsPath: path.join(REPO, 'vscode')}};
   extension.activate(context);
-  assert.deepEqual([...vscode.commandsMap.keys()].sort(), ['forge.start', 'forge.status', 'forge.stop']);
+  assert.deepEqual([...vscode.commandsMap.keys()].sort(), ['forge.open', 'forge.start', 'forge.status', 'forge.stop']);
+  assert.deepEqual([...vscode.views.keys()], ['forge.panel']);
+  await vscode.commandsMap.get('forge.open')();
+  assert.deepEqual(vscode.messages.at(-1), ['execute', 'forge.panel.focus']);
   assert.equal(await vscode.commandsMap.get('forge.status')(), false);
   const port = await vscode.commandsMap.get('forge.start')();
   assert.ok(port > 0);
@@ -72,7 +79,7 @@ test('without a workspace or with an old Python the user gets an explicit error'
   ]) {
     const vscode = fakeVscode(workspace, settings);
     const extension = loadExtension(vscode);
-    extension.activate({subscriptions: [], extensionPath: path.join(dir, 'extension')});
+    extension.activate({subscriptions: [], extensionPath: path.join(dir, 'extension'), extensionUri: {fsPath: path.join(dir, 'extension')}});
     assert.equal(await vscode.commandsMap.get('forge.start')(), null);
     assert.match(vscode.messages.at(-1)[1], expected);
     assert.equal(vscode.messages.at(-1)[0], 'error');
@@ -85,7 +92,7 @@ test('the default engine path is the parent repository during development', asyn
   t.after(() => fs.rmSync(workspace, {recursive: true, force: true}));
   const vscode = fakeVscode(workspace, {pythonPath: PYTHON});  // forge.enginePath non regle
   const extension = loadExtension(vscode);
-  extension.activate({subscriptions: [], extensionPath: path.join(REPO, 'vscode')});
+  extension.activate({subscriptions: [], extensionPath: path.join(REPO, 'vscode'), extensionUri: {fsPath: path.join(REPO, 'vscode')}});
   assert.ok(await vscode.commandsMap.get('forge.start')() > 0);
   await extension.deactivate();
 });
