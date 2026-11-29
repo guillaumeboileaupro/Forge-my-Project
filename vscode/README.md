@@ -24,6 +24,7 @@ Commandes (palette, catégorie « Forge ») : ouvrir le questionnaire, démarrer
 Réglages : `forge.pythonPath` (Python 3.11+), `forge.enginePath` (dossier de Forge-my-Project).
 
 - Tests : `node --test vscode/test/*.test.js` (Node 18+).
+- Recette dans VS Code réel (LT01-07) : `FORGE_TEST_PYTHON=<python 3.11+> node vscode/e2e/launch.js` (ou `FORGE_VSCODE_E2E=1 python3 -m unittest tests.test_e2e_vscode_real`). VS Code installé, écran virtuel `xvfb-run`, profil, extensions et workspace isolés dans `.tmp-vscode-e2e-*` du dépôt puis supprimés ; votre profil VS Code n'est jamais touché. Absente de la CI (VS Code non installé).
 - Vue dans Firefox (page réelle, API VS Code simulée) : `FORGE_E2E=1 python3 -m unittest tests.test_e2e_vscode_view_firefox`.
 - VSIX : `python3 scripts/build_vsix.py` (fichier écrit dans `.tmp-vsix/`, ignoré par Git).
 - Installation locale : `code --install-extension .tmp-vsix/forge-my-project-0.4.0.vsix`.

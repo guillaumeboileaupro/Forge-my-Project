@@ -501,10 +501,18 @@ Activation decidee par le proprietaire le 29/11/2026, avant la stabilisation de 
 | LT01-03 | Squelette extension JavaScript sans dependance (decision du 29/11), activation, commandes, packaging VSIX | Claude | LT01-02 | 3 j | 0 h 03 (Claude) | non renseigne | non calculable | DONE | Extension installable en local |
 | LT01-04 | Interface VS Code: vue laterale, questionnaire, etat, diagnostics, preferences | Claude | LT01-03 | 4 j | 0 h 05 (Claude) | non renseigne | non calculable | DONE | Parcours de configuration fonctionnel |
 | LT01-05 | Integration workspace: apercu, diff, confirmation et ecriture securisee | Claude | LT01-04 | 4 j | 0 h 06 (Claude) | non renseigne | non calculable | DONE | Tests de conflits, backups et rollback PASS |
-| LT01-06 | Skills/MCP/catalogues, verification et interactions Git/agents | Claude | LT01-04 | 3 j | 0 h 04 (Claude) | non renseigne | non calculable | IN PROGRESS | Parite avec le moteur existant |
-| LT01-07 | E2E extension, securite Webview, accessibilite, performances, tests Linux | Claude | LT01-05, LT01-06 | 3 j | - | - | - | TODO | Recette VS Code sans regression |
+| LT01-06 | Skills/MCP/catalogues, verification et interactions Git/agents | Claude | LT01-04 | 3 j | 0 h 04 (Claude) | non renseigne | non calculable | DONE | Parite avec le moteur existant |
+| LT01-07 | E2E extension, securite Webview, accessibilite, performances, tests Linux | Claude | LT01-05, LT01-06 | 3 j | 0 h 03 (Claude) | non renseigne | non calculable | IN PROGRESS | Recette VS Code sans regression |
 | LT01-08 | Documentation, installation, build VSIX, support et revue finale | Claude | LT01-07 | 2 j | - | - | - | TODO | Livraison locale testee |
 | **Total** | | | | **24 j** (+ 20 a 30 % de reserve) | | | | | |
+
+### LT01-07 - 29 novembre 2026 (Claude Code, branche feat/lt01-07-vscode-e2e)
+- Statut: LT01-06 DONE (PR #66 fusionnee).
+- Livre: recette dans VS Code reel sans dependance npm : `vscode/e2e/launch.js` lance le VS Code installe (1.146) sur ecran virtuel `xvfb-run`, profil, extensions et workspace isoles dans `.tmp-vscode-e2e-*` du depot puis supprimes, autres extensions desactivees, variables `VSCODE_*`/`ELECTRON_*` retirees pour ne jamais rejoindre l'instance de l'utilisateur ; `vscode/e2e/suite.js` (dans l'hote d'extensions) : extension activee, commandes, workspace, vue ouverte, moteur demarre (budget 5 s) puis arrete, apercu `forge-preview` refusant la frappe ; `tests/test_e2e_vscode_real.py` (FORGE_VSCODE_E2E=1).
+- Resultat local: 7/7 en 8 s ; aucun dossier ni processus restant. Defaut de test corrige : `applyEdit` modifie un document virtuel en memoire ; la verification porte desormais sur la frappe dans l'editeur, refusee.
+- Execution IA mesuree (horloge, pas du temps humain): 18 h 33 -> 18:36 (0 h 03). Temps humain reel: non renseigne.
+- CI: test du lanceur `test_start_from_another_directory_skips_busy_port_and_stops` instable (un service du runner repond sans HTTP valide sur un port sonde : `BadStatusLine` non intercepte) ; il intercepte desormais `http.client.HTTPException`, comme `start.py`.
+- Limites: recette VS Code absente de la CI (VS Code non installe sur les runners, telechargement non voulu) ; le contenu de la vue integree n'est pas pilote dans VS Code reel (couvert par Firefox) ; ecriture non jouee dans VS Code reel (confirmation modale sans interaction ; couverte par Node et Firefox) ; lecteur d'ecran sur la vue a passer par le proprietaire.
 
 ### LT01-06 - 29 novembre 2026 (Claude Code, branche feat/lt01-06-skills-online)
 - Statuts: LT01-04 et LT01-05 DONE (PR #64 et #65 fusionnees).
