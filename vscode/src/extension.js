@@ -15,6 +15,8 @@ const preview = require('./preview');
 let engine = null;
 /** @type {Promise<any> | null} demarrage en cours */
 let starting = null;
+/** Incremente a chaque arret demande : un demarrage commence avant est abandonne (workspace peut-etre change). */
+let generation = 0;
 
 /** Dossier du moteur : reglage forge.enginePath, sinon le depot parent en developpement. */
 function engineRoot(context) {
@@ -32,12 +34,17 @@ function workspaceFolder() {
 async function startEngine(context, output) {
   if (engine && engine.running) return engine;
   if (starting) return starting;
+  const launched = generation;
   starting = start({
     python: vscode.workspace.getConfiguration('forge').get('pythonPath', 'python3') || 'python3',
     engineRoot: engineRoot(context),
     workspace: workspaceFolder(),
     log: line => output.appendLine(line),
-  }).then(started => {
+  }).then(async started => {
+    if (launched !== generation) { // arret ou changement de workspace pendant le demarrage
+      await started.stop();
+      throw new EngineError('Démarrage interrompu (arrêt ou changement de workspace) : relancer.');
+    }
     engine = started;
     started.exited.then(code => {
       if (engine === started) engine = null;
@@ -49,6 +56,7 @@ async function startEngine(context, output) {
 }
 
 async function stopEngine() {
+  generation += 1;
   const current = engine;
   engine = null;
   if (current) await current.stop();
@@ -78,7 +86,7 @@ function activate(context) {
   const previews = preview.register(vscode, workspaceFolder);
   context.subscriptions.push(output, previews.provider,
     vscode.window.registerWebviewViewProvider(VIEW_ID, new ForgePanel(context, () => startEngine(context, output), {
-      workspace: () => (engine && engine.workspace) || workspaceFolder(), // chemin reel, liens resolus
+      workspace: started => (started && started.workspace) || '', // workspace reel du moteur utilise
       confirm: body => confirmWrite(body),
       preview: message => previews.handle(message),
       copy: text => vscode.env.clipboard.writeText(text),

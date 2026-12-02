@@ -32,7 +32,7 @@ class ForgePanel {
   /**
    * @param {import('vscode').ExtensionContext} context
    * @param {() => Promise<any>} getEngine
-   * @param {{workspace?: () => string, confirm?: (body: any) => Promise<boolean>, preview?: (message: any) => Promise<boolean>,
+   * @param {{workspace?: (engine: any) => string, confirm?: (body: any) => Promise<boolean>, preview?: (message: any) => Promise<boolean>,
    *          copy?: (text: string) => Promise<void>}} [options]
    */
   constructor(context, getEngine, options = {}) {
