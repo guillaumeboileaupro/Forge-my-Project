@@ -232,3 +232,27 @@ kbd {
   .shell { grid-template-columns: minmax(0, 1fr); }
   .rail { position: static; flex-direction: row; justify-content: center; padding: var(--space-2) 0 0; }
 }
+
+/* === Esthetique terminal sobre, touche retro 8 bits (issue #69, validee par le proprietaire le 02/12/2026) ===
+   Couleurs, DOM, textes et interactions inchanges ; animations coupees si moins de mouvement est demande. */
+/* --- Barre superieure : invite de commande et curseur --------------------------------------- */
+.topbar h1::before { content: "$ "; color: var(--brand-copper); }
+.topbar h1::after {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 1em;
+  margin-left: 0.2em;
+  vertical-align: -0.12em;
+  background: var(--brand-copper);
+  animation: terminal-blink 1.1s steps(1) infinite;
+}
+@keyframes terminal-blink { 50% { opacity: 0; } }
+
+/* --- Icones du rail en pixels nets ------------------------------------------------------------- */
+.rail svg { shape-rendering: crispEdges; }
+.rail svg path { stroke-linecap: square; stroke-linejoin: miter; }
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar h1::after { animation: none; }
+}

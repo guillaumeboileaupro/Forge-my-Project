@@ -1,6 +1,6 @@
-# Issue #69 — esthétique terminal rétro : audit et prototype
+# Issue #69 — esthétique terminal rétro : audit, prototype et intégration
 
-Étapes 1 et 2 de l'issue : audit et prototype. **Aucune refonte livrée** : la couche `terminal-retro.css` n'est chargée par aucune page. Elle attend la validation du propriétaire (étape 3).
+Étapes 1 et 2 (audit et prototype, PR #71), puis étape 3 : **intégration validée par le propriétaire le 02/12/2026**, direction et décisions de la section 4 adoptées telles quelles. La couche prototype `terminal-retro.css` et son test ont été retirés : ses règles sont désormais dans `docs/design-system/tokens.css`, `ui/v2/journey.css` et `ui/v2/shell.css`.
 
 ## 1. Audit
 
@@ -12,7 +12,7 @@
 | Embarquer JetBrains Mono | La CSP du serveur (`default-src 'none'`) bloque toute police chargée par `@font-face`. Il faudrait le fichier de police, sa licence OFL, une route statique et `font-src 'self'` dans la CSP. | Décision à prendre (section 4) : sans cela, la police système monospace suffit et ne coûte rien. |
 | Composants v2 (`journey.css`, `shell.css`) | Les titres, boutons, statuts, diagnostics, l'arborescence, la progression et le rail ont des sélecteurs stables. | Le prototype n'ajoute que du CSS : aucun changement de DOM, de texte, de moteur ni d'interaction. |
 
-## 2. Prototype : `terminal-retro.css`
+## 2. Esthétique livrée (prototype de la PR #71, intégré)
 
 - Police monospace partout, angles droits.
 - Barre supérieure : invite `$` et curseur clignotant, coupé si l'utilisateur préfère moins de mouvement.
@@ -27,7 +27,7 @@ Ce qui ne change pas : couleurs (tokens E14), DOM, textes, moteur, API, question
 
 ## 3. Vérification
 
-`tests/test_e2e_prototype_terminal_firefox.py` rejoue **toute la recette E18a** sur la vraie page avec la couche appliquée (CSSOM, CSP inchangée). Résultats locaux, Firefox 158 :
+Prototype (PR #71) : la recette E18a complète rejouée avec la couche appliquée. Après intégration (02/12/2026), la recette E18a standard (`tests/test_e2e_acceptance_firefox.py`, exécutée par la CI) porte directement sur la page livrée, et `tests/test_design_system.py` (`TerminalLookTests`) verrouille les tokens, les ornements, l'absence de police embarquée et la coupure des animations. Les 30 captures de la page intégrée sont identiques pixel par pixel à celles du prototype, hors curseur clignotant et heure de sauvegarde. Résultats locaux, Firefox 158 :
 
 | Vérification | Résultat |
 | --- | --- |
@@ -38,14 +38,14 @@ Ce qui ne change pas : couleurs (tokens E14), DOM, textes, moteur, API, question
 | Budgets de performance | PASS. Le prototype coûte environ 6 ms sur le retour au grand fichier (68 ms contre 62 ms, moyenne de 3 mesures, budget 100 ms). Un pic isolé à plus de 100 ms a été vu une fois sur la machine locale. |
 | Parcours au clavier seul jusqu'à l'écriture | Partie clavier PASS. L'étape d'écriture échoue en local parce que le dossier temporaire est dans le dépôt, que le moteur refuse par conception ; c'est le même échec sans le prototype. |
 
-## 4. Décisions à valider par le propriétaire
+## 4. Décisions (validées le 02/12/2026 : option recommandée, telle quelle)
 
 1. Direction générale (captures ci-dessous) : à valider ou à ajuster.
 2. Curseur clignotant dans la barre supérieure : à garder ou à retirer.
 3. Titres en minuscules (`┌─[ étapes ]`) ou casse d'origine.
 4. Crochets autour des boutons d'action et ombre « pixel » du bouton principal.
-5. JetBrains Mono embarquée (licence OFL, route statique et `font-src 'self'` dans la CSP) ou police monospace du système.
-6. Après validation : intégration dans `journey.css`, `shell.css` et les tokens, recette dans la CI, nouvelles captures à approuver (E18).
+5. JetBrains Mono embarquée (licence OFL, route statique et `font-src 'self'` dans la CSP) ou police monospace du système. **Retenu : police du système**, aucune police embarquée ni CSP modifiée.
+6. Intégration dans `journey.css`, `shell.css` et les tokens, recette dans la CI : **faite**. Nouvelles captures à approuver par le propriétaire (E18 : toute modification visuelle demande de nouvelles captures).
 
 ## Captures (avant / après)
 
@@ -56,4 +56,4 @@ Ce qui ne change pas : couleurs (tokens E14), DOM, textes, moteur, API, question
 | Atelier, 1440 px, sombre | `captures/avant-1440-dark-atelier.png` | `captures/apres-1440-dark-atelier.png` |
 | Téléphone 360 px, sombre | `captures/avant-360-dark-questionnaire.png` | `captures/apres-360-dark-questionnaire.png` |
 
-Régénérer : `FORGE_E2E=1 FORGE_E2E_SCREENSHOTS=$PWD/.tmp-shots/proto69 python3 -m unittest tests.test_e2e_prototype_terminal_firefox`.
+Les captures « après » montrent l'esthétique livrée. Régénérer les 30 captures de la page : `FORGE_E2E=1 FORGE_E2E_SCREENSHOTS=$PWD/.tmp-shots/int69 python3 -m unittest tests.test_e2e_acceptance_firefox`.
