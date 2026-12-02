@@ -1,0 +1,114 @@
+/* Prototype issue #69 — esthetique « terminal » sobre avec une touche retro 8 bits, pour le parcours v2.
+   PROTOTYPE NON LIVRE : cette couche n'est chargee par aucune page. Elle est appliquee a la vraie page
+   /v2/parcours uniquement par la recette Firefox (CSSOM) pour produire les captures soumises au proprietaire.
+   Contraintes respectees : palette et tokens E14 inchanges (couleurs), aucune police ni ressource distante,
+   aucune modification du DOM, du moteur ou des interactions ; focus, contrastes et cibles controles par la
+   recette ; animations coupees si l'utilisateur prefere moins de mouvement. */
+
+/* --- Tokens : monospace partout, angles droits (coordination PR #68 sans dependre de JetBrains Mono) --- */
+:root {
+  --font-ui: var(--font-mono);
+  --radius-sm: 0;
+  --radius-md: 0;
+  --proto-grid: 4px; /* pas de grille « pixel » des bordures et ornements */
+}
+
+body { letter-spacing: 0.01em; }
+
+/* --- Barre superieure : invite de commande et curseur --------------------------------------- */
+.topbar h1::before { content: "$ "; color: var(--brand-copper); }
+.topbar h1::after {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 1em;
+  margin-left: 0.2em;
+  vertical-align: -0.12em;
+  background: var(--brand-copper);
+  animation: proto-blink 1.1s steps(1) infinite;
+}
+@keyframes proto-blink { 50% { opacity: 0; } }
+
+/* --- Panneaux : cadres nets, titres en « onglet de fenetre » ASCII ------------------------------ */
+.panel, .step-panel, .preview, .steps, .box {
+  border-radius: 0;
+}
+.section-title, #step-title, .box-title {
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+}
+.section-title::before, .box-title::before { content: "┌─[ "; color: var(--text-secondary); font-weight: 400; }
+.section-title::after, .box-title::after { content: " ]"; color: var(--text-secondary); font-weight: 400; }
+#step-title::before { content: "> "; color: var(--accent-default); }
+
+/* --- Boutons : commandes entre crochets, primaire en bloc plein ------------------------------- */
+button, .topbar .topbar-button { border-radius: 0; }
+.step-actions button::before, #wf-validate::before, #wf-compare::before, #wf-write::before, #wf-archive::before,
+#wf-online::before { content: "[ "; }
+.step-actions button::after, #wf-validate::after, #wf-compare::after, #wf-write::after, #wf-archive::after,
+#wf-online::after { content: " ]"; }
+button.primary { box-shadow: var(--proto-grid) var(--proto-grid) 0 var(--brand-ink); }
+:root[data-theme="dark"] button.primary { box-shadow: var(--proto-grid) var(--proto-grid) 0 #000; }
+button.primary:active:not(:disabled) { transform: translate(var(--proto-grid), var(--proto-grid)); box-shadow: none; }
+
+/* --- Etapes : liste numerotee facon sortie de commande, progression en blocs ------------------ */
+.steps button { border-radius: 0; }
+.steps button[aria-current="step"]::before { content: "▶ "; color: var(--accent-default); }
+.steps progress {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  border: var(--border-width) solid var(--border-strong);
+  background: var(--surface-subtle);
+}
+.steps progress::-moz-progress-bar {
+  background: repeating-linear-gradient(90deg, var(--accent-fill) 0 10px, transparent 10px 12px);
+}
+.steps progress::-webkit-progress-bar { background: var(--surface-subtle); }
+.steps progress::-webkit-progress-value {
+  background: repeating-linear-gradient(90deg, var(--accent-fill) 0 10px, transparent 10px 12px);
+}
+
+/* --- Cases et boutons radio carres : elements natifs (semantique, clavier) au dessin « pixel » ----- */
+input[type="checkbox"], input[type="radio"] {
+  -moz-appearance: none; appearance: none; flex: none; width: 1.1rem; height: 1.1rem; margin: 0 0.4rem 0 0;
+  border: 2px solid var(--border-strong); border-radius: 0; background: var(--surface-raised);
+  display: inline-grid; place-content: center; cursor: pointer;
+}
+input[type="checkbox"]:checked { background: var(--accent-fill); border-color: var(--accent-fill); }
+input[type="checkbox"]:checked::before { content: ""; width: 0.55rem; height: 0.3rem; margin-top: -0.15rem;
+  border: solid var(--on-accent); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+input[type="radio"]:checked::before { content: ""; width: 0.5rem; height: 0.5rem; background: var(--accent-fill); }
+input[type="checkbox"]:disabled, input[type="radio"]:disabled { opacity: 0.55; cursor: not-allowed; }
+input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible {
+  outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* --- Champs : invite de saisie ------------------------------------------------------------------ */
+input[type="text"], input[type="search"], textarea, select { border-radius: 0; font-family: var(--font-mono); }
+input::placeholder, textarea::placeholder { font-family: var(--font-mono); }
+
+/* --- Statuts et diagnostics : lignes de journal -------------------------------------------------- */
+.validation, #wf-status, .notice { font-family: var(--font-mono); }
+.validation::before { content: "$ forge plan  "; color: var(--text-secondary); }
+.validation[data-state="valid"]::before { content: "[ OK ] "; color: inherit; }
+.validation[data-state="invalid"]::before { content: "[FAIL] "; color: inherit; }
+.validation[data-state="stale"]::before, .validation[data-state="running"]::before { content: "[ .. ] "; color: inherit; }
+.diag { padding-left: var(--space-2); border-left: 2px solid var(--border-default); }
+.diag-error { border-left-color: var(--status-fail); }
+.diag-warning { border-left-color: var(--status-warn); }
+.diag-level { text-transform: uppercase; }
+.diag-level::before { content: "["; }
+.diag-level::after { content: "]"; }
+
+/* --- Arborescence : lignes facon `tree` ------------------------------------------------------- */
+.tree ul { border-left: 1px dashed var(--border-default); }
+.tree .file::before { content: "├─ "; color: var(--text-secondary); }
+
+/* --- Icones du rail en pixels nets ------------------------------------------------------------- */
+.rail svg { shape-rendering: crispEdges; }
+.rail svg path { stroke-linecap: square; stroke-linejoin: miter; }
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar h1::after { animation: none; }
+  button.primary:active:not(:disabled) { transform: none; }
+}
