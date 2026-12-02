@@ -1,4 +1,4 @@
-# Extension VS Code Forge-my-Project (préversion LT01-06)
+# Extension VS Code Forge-my-Project (livraison locale LT01-08)
 
 Extension privée, Linux, installée par fichier VSIX (cadrage : `docs/LT01_VSCODE_SCOPING.md`). Aucune dépendance npm.
 
@@ -21,12 +21,36 @@ Parité avec le moteur (LT01-06), toujours sur action explicite :
 
 Commandes (palette, catégorie « Forge ») : ouvrir le questionnaire, démarrer, arrêter, état du moteur.
 
-Réglages : `forge.pythonPath` (Python 3.11+), `forge.enginePath` (dossier de Forge-my-Project).
+## Installation (Linux, usage privé)
 
-- Tests : `node --test vscode/test/*.test.js` (Node 18+).
-- Recette dans VS Code réel (LT01-07) : `FORGE_TEST_PYTHON=<python 3.11+> node vscode/e2e/launch.js` (ou `FORGE_VSCODE_E2E=1 python3 -m unittest tests.test_e2e_vscode_real`). VS Code installé, écran virtuel `xvfb-run`, profil, extensions et workspace isolés dans `.tmp-vscode-e2e-*` du dépôt puis supprimés ; votre profil VS Code n'est jamais touché. Absente de la CI (VS Code non installé).
+Prérequis : VS Code 1.90 ou plus (testé avec 1.146), Python 3.11 ou plus, une copie de ce dépôt (le moteur n'est pas embarqué dans le VSIX). Node.js n'est utile que pour les tests.
+
+1. Construire le VSIX depuis la racine du dépôt : `python3 scripts/build_vsix.py`. Le fichier est écrit dans `.tmp-vsix/` (ignoré par Git) ; deux constructions du même code donnent le même fichier, octet pour octet.
+2. Installer : `code --install-extension .tmp-vsix/forge-my-project-0.4.0.vsix` (ou, dans VS Code : Extensions, menu « … », « Installer à partir d'un VSIX »).
+3. Régler, dans les paramètres de l'utilisateur :
+   - `forge.enginePath` : **obligatoire une fois installée**, dossier de ce dépôt (celui qui contient `server.py`). Vide, l'extension cherche le moteur à côté d'elle-même, ce qui ne marche qu'en développement.
+   - `forge.pythonPath` : interpréteur Python 3.11 ou plus, si `python3` est plus ancien.
+4. Ouvrir un dossier de projet, puis l'icône Forge-my-Project dans la barre d'activité. Le moteur démarre à la première action ; « Forge : État du moteur » le confirme.
+
+Mise à jour : mettre le dépôt à jour, reconstruire le VSIX, le réinstaller par la même commande (la version installée est remplacée). Désinstallation : `code --uninstall-extension forge-local.forge-my-project`. L'extension ne laisse rien d'autre que ses réglages et l'état de sa vue dans le profil VS Code.
+
+## Dépannage
+
+| Message ou symptôme | Cause | Action |
+| --- | --- | --- |
+| « Moteur Forge introuvable (non configuré) » | `forge.enginePath` vide ou sans `server.py` | Régler `forge.enginePath` sur le dossier du dépôt |
+| « Python introuvable » ou « trop ancien » | `forge.pythonPath` absent ou antérieur à 3.11 | Régler `forge.pythonPath` sur un Python 3.11+ |
+| « Aucun dossier de workspace » | Aucun dossier ouvert | Ouvrir le dossier du projet (Fichier, Ouvrir le dossier) |
+| « Contrat du moteur incompatible » | Extension et dépôt de versions différentes | Reconstruire et réinstaller le VSIX depuis le dépôt à jour |
+| Écriture refusée | Confirmation annulée, contrôle critique, ou destination hors workspace | Relire les diagnostics ; la destination est toujours le workspace ouvert |
+
+Journal du moteur : panneau Sortie, canal « Forge-my-Project ». Support : usage privé, problèmes à ouvrir dans les issues du dépôt avec la version de VS Code, de Python et le journal du moteur (sans jeton ni donnée personnelle).
+
+## Tests
+
+- Tests : `FORGE_TEST_PYTHON=<python 3.11+> node --test vscode/test/*.test.js` (Node 18+).
+- Recette dans VS Code réel (LT01-07) : `FORGE_TEST_PYTHON=<python 3.11+> node vscode/e2e/launch.js`. VS Code installé, écran virtuel `xvfb-run`, profil, extensions, workspace et `HOME` isolés dans `.tmp-vscode-e2e-*` du dépôt puis supprimés ; votre profil VS Code n'est jamais touché. Absente de la CI (VS Code non installé).
+- Livraison (LT01-08) : `node vscode/e2e/launch.js --vsix` construit le VSIX, l'installe par `code --install-extension` dans ce profil isolé et rejoue la même recette sur l'extension installée. Les deux modes : `FORGE_VSCODE_E2E=1 python3 -m unittest tests.test_e2e_vscode_real`.
 - Vue dans Firefox (page réelle, API VS Code simulée) : `FORGE_E2E=1 python3 -m unittest tests.test_e2e_vscode_view_firefox`.
-- VSIX : `python3 scripts/build_vsix.py` (fichier écrit dans `.tmp-vsix/`, ignoré par Git).
-- Installation locale : `code --install-extension .tmp-vsix/forge-my-project-0.4.0.vsix`.
 
 Usage privé (aucune publication, cf. décision LT-01 du 29/11/2026).

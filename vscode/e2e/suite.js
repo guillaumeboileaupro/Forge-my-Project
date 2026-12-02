@@ -26,6 +26,12 @@ async function run() {
     assert.ok(extension, 'extension absente');
     await extension.activate();
     assert.equal(extension.isActive, true);
+    const installed = process.env.FORGE_VSCODE_E2E_INSTALLED;
+    if (installed) { // mode VSIX : l'extension testee est la copie installee, pas le dossier source du depot
+      const path = require('node:path');
+      assert.ok(extension.extensionPath.startsWith(installed + path.sep), extension.extensionPath);
+      assert.equal(extension.packageJSON.version, require(path.join(extension.extensionPath, 'package.json')).version);
+    }
   }, results);
   await check('commandes de la palette enregistrees', async () => {
     const commands = await vscode.commands.getCommands(true);
