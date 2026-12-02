@@ -114,12 +114,21 @@ class DesignSystemTests(unittest.TestCase):
             with self.subTest(foreground=foreground):
                 self.assertGreaterEqual(contrast(self.token(foreground, dark=True), self.token(background, dark=True)), minimum)
 
+    FORBIDDEN_MOTIFS = r"\b(?:cerveaux?|brains?|néons?|neons?|sparkles?)\b"  # mots entiers : « JetBrains Mono » admis
+
     def test_no_remote_assets_or_forbidden_ai_motifs(self):
         visual_files = [DESIGN / "tokens.css", DESIGN / "components.css",
-                        *sorted((DESIGN / "mockups").glob("*.*"))]
+                        *sorted((DESIGN / "mockups").glob("*.*")), *sorted((DESIGN / "prototypes").glob("*.css"))]
         sources = "\n".join(path.read_text(encoding="utf-8") for path in visual_files)
         self.assertNotRegex(sources, r'https?://')
-        self.assertNotRegex(sources.lower(), r"cerveau|brain|néon|neon|sparkle")
+        self.assertNotRegex(sources.lower(), self.FORBIDDEN_MOTIFS)
+
+    def test_forbidden_motifs_are_whole_words(self):
+        """Le nom d'une police (JetBrains Mono, PR #68) n'est pas un motif ; le motif seul reste refuse."""
+        for allowed in ('--font-mono: "JetBrains Mono", monospace;', "brainstorming"):
+            self.assertNotRegex(allowed.lower(), self.FORBIDDEN_MOTIFS)
+        for refused in ("icon-brain", "un cerveau", "effet néon", "neon glow", "sparkles"):
+            self.assertRegex(refused.lower(), self.FORBIDDEN_MOTIFS)
 
 
 
