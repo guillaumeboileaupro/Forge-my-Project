@@ -35,6 +35,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 - Analyse de l'image conteneur avec Trivy 0.76.2 (empreinte verifiee) des projets Docker des qu'un Dockerfile existe, bloquante en `high`/`critical` (`medium` en hardened), sans ignorer les vulnerabilites non corrigees ; NON VERIFIE sans Dockerfile (E10).
 
 ### Corrige
+- Extension VS Code : un arret ou un changement de workspace pendant le demarrage du moteur ne peut plus laisser l'ancien workspace comme destination d'ecriture ; la destination vient toujours du moteur effectivement utilise (LT01-08).
 - Revue independante (aucun P0/P1) : les onglets de fichiers restent atteignables au clavier quand aucun n'est actif ; une reponse d'apercu envoyee avant la derniere saisie n'est plus appliquee ; le nettoyage des worktrees conserve ceux qui ont des fichiers assume-unchanged ou skip-worktree, dont les modifications echappent a `git status` (E18).
 - Parcours v2 : heure de la sauvegarde automatique affichee au format francais (24 h) quelle que soit la langue du navigateur.
 - Nettoyage des worktrees : un worktree hors de la racine du depot n'est retire que si son chemin exact est autorise (`--allow-external`), et chaque candidat est reinspecte juste avant sa suppression (HEAD, branche, verrou, operation, fichiers y compris ignores) ; un fichier `.env` cree apres l'inspection n'est plus supprime (revue de la PR #47).

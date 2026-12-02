@@ -503,7 +503,7 @@ Activation decidee par le proprietaire le 29/11/2026, avant la stabilisation de 
 | LT01-05 | Integration workspace: apercu, diff, confirmation et ecriture securisee | Claude | LT01-04 | 4 j | 0 h 06 (Claude) | non renseigne | non calculable | DONE | Tests de conflits, backups et rollback PASS |
 | LT01-06 | Skills/MCP/catalogues, verification et interactions Git/agents | Claude | LT01-04 | 3 j | 0 h 04 (Claude) | non renseigne | non calculable | DONE | Parite avec le moteur existant |
 | LT01-07 | E2E extension, securite Webview, accessibilite, performances, tests Linux | Claude | LT01-05, LT01-06 | 3 j | 0 h 03 (Claude) | non renseigne | non calculable | DONE | Recette VS Code sans regression |
-| LT01-08 | Documentation, installation, build VSIX, support et revue finale | Claude | LT01-07 | 2 j | 0 h 21 (Claude) | non renseigne | non calculable | IN PROGRESS | Livraison locale testee |
+| LT01-08 | Documentation, installation, build VSIX, support et revue finale | Claude | LT01-07 | 2 j | 0 h 30 (Claude) | non renseigne | non calculable | IN PROGRESS | Livraison locale testee |
 | **Total** | | | | **24 j** (+ 20 a 30 % de reserve) | | | | | |
 
 ### LT01-08 - 2 decembre 2026 (Claude Code, branche feat/lt01-08-delivery)
@@ -512,7 +512,8 @@ Activation decidee par le proprietaire le 29/11/2026, avant la stabilisation de 
 - Resultat local: VSIX 0.4.0 installe, 7/7 en 8 s ; mode dossier source 7/7 ; `tests.test_e2e_vscode_real` 2/2 ; Node 22/22. Aucun dossier ni processus restant.
 - Incident corrige pendant le travail: une premiere installation par le binaire graphique ouvrait une fenetre VS Code qui ne se fermait pas ; processus de ce profil de test arretes par PID, profil inspecte puis supprime ; installation desormais par `bin/code` (sans fenetre, delai 60 s).
 - Execution IA mesuree (horloge, pas du temps humain): 21 h 02 -> 21:23 (0 h 21). Temps humain reel: non renseigne.
-- Reste: revue finale independante de l'extension ; installation dans le profil VS Code du proprietaire (hors depot, a faire par lui) ; version cible de livraison (decision 6 du cadrage) ; lecteur d'ecran sur la vue.
+- Revue finale de `vscode/src` (auto-revue Claude, PAS une revue independante ; execution IA 21 h 41 -> 21:50, pas du temps humain) : P2 corrige, un arret ou un changement de workspace pendant le demarrage laissait le moteur aboutir sur l'ancien workspace, qui devenait la destination de comparaison et d'ecriture ; un demarrage interrompu est maintenant abandonne. P3 corrige, la destination etait calculee avant le demarrage du moteur (chemin non resolu, refus par le moteur via un lien symbolique) ; elle vient desormais du moteur effectivement utilise. Rien d'autre releve : routes en liste fermee, destination imposee, double confirmation, CSP de la vue, chemins d'apercu controles. Tests : Node 23/23, VS Code reel 8/8 dans les deux modes (dossier source, VSIX installe), dont l'arret pendant le demarrage.
+- Reste: revue independante si souhaitee ; installation dans le profil VS Code du proprietaire (hors depot, a faire par lui) ; version cible de livraison (decision 6 du cadrage) ; lecteur d'ecran sur la vue.
 
 ### LT01-07 - 29 novembre 2026 (Claude Code, branche feat/lt01-07-vscode-e2e)
 - Statut: LT01-06 DONE (PR #66 fusionnee).

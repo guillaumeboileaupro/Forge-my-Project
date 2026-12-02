@@ -64,6 +64,15 @@ async function run() {
     await vscode.commands.executeCommand('forge.stop');
     assert.equal(await vscode.commands.executeCommand('forge.status'), false);
   }, results);
+  await check('arret pendant le demarrage : moteur abandonne, jamais reutilise', async () => {
+    const pending = vscode.commands.executeCommand('forge.start');
+    await vscode.commands.executeCommand('forge.stop');
+    assert.equal(await pending, null, 'le demarrage interrompu ne doit pas aboutir');
+    assert.equal(await vscode.commands.executeCommand('forge.status'), false);
+    const port = await vscode.commands.executeCommand('forge.start'); // relance normale ensuite
+    assert.ok(Number.isInteger(port) && port > 0, `port ${port}`);
+    await vscode.commands.executeCommand('forge.stop');
+  }, results);
   const report = process.env.FORGE_VSCODE_E2E_REPORT;
   if (report) require('node:fs').writeFileSync(report, JSON.stringify({version: vscode.version, results}, null, 2));
   const failed = results.filter(result => !result.ok);

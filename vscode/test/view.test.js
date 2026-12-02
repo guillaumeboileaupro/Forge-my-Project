@@ -98,6 +98,22 @@ test('compare and apply always target the workspace, never a destination chosen 
   assert.equal(log.length, 1);
 });
 
+test('the destination is the real workspace of the engine actually used, read after it started', async () => {
+  const log = [];
+  const order = [];
+  const engine = Object.assign(fakeEngine(log), {workspace: '/reel/projet'});
+  const getEngine = async () => { order.push('start'); return engine; };
+  const workspace = used => { order.push('workspace'); return used.workspace; };
+  const reply = await handle({type: 'request', id: 1, route: 'compare', body: {config: {}}}, getEngine, {workspace});
+  assert.equal(reply.ok, true);
+  assert.deepEqual(order, ['start', 'workspace']);
+  assert.equal(log[0][2].destination, '/reel/projet');
+  const failing = await handle({type: 'request', id: 2, route: 'apply', body: {confirm: true}},
+    async () => { throw new Error('Démarrage interrompu'); }, {workspace, confirm: async () => true});
+  assert.deepEqual([failing.ok, failing.error], [false, 'Démarrage interrompu']); // aucune ecriture sans moteur
+  assert.equal(log.length, 1);
+});
+
 test('apply needs confirm in the request and the modal confirmation of VS Code', async () => {
   const log = [];
   const getEngine = async () => fakeEngine(log);
