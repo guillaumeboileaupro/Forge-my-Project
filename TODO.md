@@ -502,9 +502,17 @@ Activation decidee par le proprietaire le 29/11/2026, avant la stabilisation de 
 | LT01-04 | Interface VS Code: vue laterale, questionnaire, etat, diagnostics, preferences | Claude | LT01-03 | 4 j | 0 h 05 (Claude) | non renseigne | non calculable | DONE | Parcours de configuration fonctionnel |
 | LT01-05 | Integration workspace: apercu, diff, confirmation et ecriture securisee | Claude | LT01-04 | 4 j | 0 h 06 (Claude) | non renseigne | non calculable | DONE | Tests de conflits, backups et rollback PASS |
 | LT01-06 | Skills/MCP/catalogues, verification et interactions Git/agents | Claude | LT01-04 | 3 j | 0 h 04 (Claude) | non renseigne | non calculable | DONE | Parite avec le moteur existant |
-| LT01-07 | E2E extension, securite Webview, accessibilite, performances, tests Linux | Claude | LT01-05, LT01-06 | 3 j | 0 h 03 (Claude) | non renseigne | non calculable | IN PROGRESS | Recette VS Code sans regression |
-| LT01-08 | Documentation, installation, build VSIX, support et revue finale | Claude | LT01-07 | 2 j | - | - | - | TODO | Livraison locale testee |
+| LT01-07 | E2E extension, securite Webview, accessibilite, performances, tests Linux | Claude | LT01-05, LT01-06 | 3 j | 0 h 03 (Claude) | non renseigne | non calculable | DONE | Recette VS Code sans regression |
+| LT01-08 | Documentation, installation, build VSIX, support et revue finale | Claude | LT01-07 | 2 j | 0 h 21 (Claude) | non renseigne | non calculable | IN PROGRESS | Livraison locale testee |
 | **Total** | | | | **24 j** (+ 20 a 30 % de reserve) | | | | | |
+
+### LT01-08 - 2 decembre 2026 (Claude Code, branche feat/lt01-08-delivery)
+- Statut: LT01-07 DONE (PR #67 fusionnee, 0bc6ec0).
+- Livre: livraison testee sur l'extension installee : `node vscode/e2e/launch.js --vsix` construit le VSIX, l'installe par le client `code --install-extension` dans le profil isole et rejoue la recette ; la suite verifie que l'extension active est la copie installee (pas le dossier source). `HOME` isole aussi pendant la recette (VS Code ouvrait sinon son stockage partage `~/.vscode-shared`, hors du depot). `vscode/README.md` : installation, reglage `forge.enginePath` obligatoire une fois installee, mise a jour, desinstallation, depannage par message, support.
+- Resultat local: VSIX 0.4.0 installe, 7/7 en 8 s ; mode dossier source 7/7 ; `tests.test_e2e_vscode_real` 2/2 ; Node 22/22. Aucun dossier ni processus restant.
+- Incident corrige pendant le travail: une premiere installation par le binaire graphique ouvrait une fenetre VS Code qui ne se fermait pas ; processus de ce profil de test arretes par PID, profil inspecte puis supprime ; installation desormais par `bin/code` (sans fenetre, delai 60 s).
+- Execution IA mesuree (horloge, pas du temps humain): 21 h 02 -> 21:23 (0 h 21). Temps humain reel: non renseigne.
+- Reste: revue finale independante de l'extension ; installation dans le profil VS Code du proprietaire (hors depot, a faire par lui) ; version cible de livraison (decision 6 du cadrage) ; lecteur d'ecran sur la vue.
 
 ### LT01-07 - 29 novembre 2026 (Claude Code, branche feat/lt01-07-vscode-e2e)
 - Statut: LT01-06 DONE (PR #66 fusionnee).

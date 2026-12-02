@@ -5,6 +5,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 ## [Unreleased]
 
 ### Ajoute
+- Livraison de l'extension VS Code testee sur le VSIX installe dans un profil isole (`node vscode/e2e/launch.js --vsix`) ; guide d'installation, de mise a jour, de desinstallation et de depannage dans `vscode/README.md` (LT01-08).
 - Recette de l'extension dans VS Code reel sans dependance npm (VS Code installe, ecran virtuel, profil isole dans le depot) : activation, commandes, vue, moteur, apercu en lecture seule (LT01-07).
 - Extension VS Code : controles en ligne explicites, skills externes (recherche, approbation apres examen, verification) et preparation de la commande de protection de branche, a parite avec l'application (LT01-06).
 - Extension VS Code : apercu des fichiers en lecture seule, diff avec le workspace, comparaison, decisions de conflit et ecriture dans le workspace apres confirmation modale ; destination imposee par l'extension (LT01-05).
