@@ -561,3 +561,23 @@ Activation decidee par le proprietaire le 29/11/2026, avant la stabilisation de 
 - Livre: cadrage (objectif, perimetre, 6 cas d'usage, faits etablis dans le depot, 3 options d'architecture, recommandation C : serveur local en processus enfant et extension mandataire, conception, 7 risques, 6 decisions a valider, cahier de tests, estimation conservee).
 - Constat cle: l'interface web ne peut pas etre affichee dans une Webview (X-Frame-Options DENY, frame-ancestors 'none', controle d'origine) et ces protections ne doivent pas etre relachees ; la CLI `python -m forge` ne couvre que l'apercu.
 - Execution IA mesuree (horloge, pas du temps humain): 09 h 43 -> 09:46 (0 h 03). Temps humain reel: non renseigne.
+
+## Issue #75 - Skill de Code Execution pour les outils MCP (ouverte le 03/12/2026)
+
+Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_SCOPING.md). Aucun code avant validation des decisions de sa section 7. Estimations non mesurees ; les durees d'execution IA ne sont jamais du temps humain.
+
+| ID | Tache | Agent | Depend de | Estimation | Temps IA | Statut |
+|---|---|---|---|---|---|---|
+| CE-01 | Cadrage : mecanismes natifs Claude Code et Codex, options, risques, decisions | Claude | - | 1 j | 0 h 05 (Claude) | IN PROGRESS |
+| CE-02 | Adaptateur MCP et serveur simule de test | - | CE-01 | 2 j | - | TODO |
+| CE-03 | Catalogue local et cache | - | CE-02 | 1,5 j | - | TODO |
+| CE-04 | Runner : execution, limites, politique, journal | - | CE-02 | 3 j | - | TODO |
+| CE-05 | Skills des deux agents et integration au generateur | - | CE-03, CE-04 | 2 j | - | TODO |
+| CE-06 | Tests de securite et documentation | - | CE-05 | 2 j | - | TODO |
+| CE-07 | Benchmark reproductible | - | CE-05 | 2 j | - | TODO |
+| CE-08 | Revue independante et livraison | - | CE-06, CE-07 | 1 j | - | TODO |
+
+### CE-01 - 6 decembre 2026 (Claude Code, branche docs/issue-75-code-execution-scoping)
+- Livre: cadrage. Constat principal : le chargement differe des schemas MCP existe deja nativement dans Claude Code (tool search, actif par defaut) ; non verifie pour Codex. La valeur propre de l'issue est le runner (enchainer des appels, resultat filtre et borne). Recommandation : option B, Skill + runner Python, isolation par le bac a sable natif de l'agent plus limites du runner.
+- Execution IA mesuree (horloge, pas du temps humain): 10 h 21 -> 10:26 (0 h 05). Temps humain reel: non renseigne.
+- Reste: decisions 1 a 5 de la section 7 par le proprietaire.

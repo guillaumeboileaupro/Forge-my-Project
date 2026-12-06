@@ -5,6 +5,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 ## [Unreleased]
 
 ### Ajoute
+- Cadrage du Skill de Code Execution pour les outils MCP (CE-01, issue #75, docs/ISSUE75_CODE_EXECUTION_SCOPING.md) : mecanismes natifs de Claude Code et Codex, options, conception proposee, risques et decisions a valider ; aucun code.
 - Livraison de l'extension VS Code testee sur le VSIX installe dans un profil isole (`node vscode/e2e/launch.js --vsix`) ; guide d'installation, de mise a jour, de desinstallation et de depannage dans `vscode/README.md` (LT01-08).
 - Recette de l'extension dans VS Code reel sans dependance npm (VS Code installe, ecran virtuel, profil isole dans le depot) : activation, commandes, vue, moteur, apercu en lecture seule (LT01-07).
 - Extension VS Code : controles en ligne explicites, skills externes (recherche, approbation apres examen, verification) et preparation de la commande de protection de branche, a parite avec l'application (LT01-06).
