@@ -42,3 +42,16 @@ Statut : PASS = existence, provenance (registre MCP officiel, depot) et version 
 - Ne jamais remplacer une reference `${VARIABLE}` par la valeur d'un jeton ; ne jamais commiter de fichier `.env` contenant un jeton.
 - Conserver la lecture seule et les ensembles d'outils limites ; toute extension de permission passe par une revue.
 - Relire la version epinglee avant mise a jour et relancer la verification en ligne.
+{{#if mcp.code_execution}}
+
+## Code Execution (optionnel)
+
+Le runner local `tools/mcp_runner/` permet a l'agent d'enchainer plusieurs outils MCP dans un court script Python et de ne rapporter qu'un resultat filtre et borne (skill `mcp-code-execution`). Python 3.9 ou plus recent, aucune dependance.
+
+- Recherche d'outils : `python3 tools/mcp_runner/mcp_run.py search mots cles` ; schema a la demande : `describe serveur.outil` ; execution : `run script.py`.
+- Configuration propre au runner : `tools/mcp_runner/servers.json` (memes serveurs et memes variables de jeton que ci-dessus, aucun secret).
+- Politique : `tools/mcp_runner/policy.json`. Seuls les outils listes dans `allow` sont appeles ; tout outil non annonce en lecture seule par son serveur, ou liste dans `sensitive`, exige `--confirm serveur.outil`, a donner seulement avec l'accord explicite de l'utilisateur.
+- Isolation : le script tourne dans un processus enfant sans variable d'environnement secrete, avec limites de temps, d'appels, de sortie et de memoire (memoire : Linux et macOS). L'isolation forte reste le bac a sable natif de l'agent (Claude Code : sandbox ; Codex : modes `read-only` ou `workspace-write`) : ne pas lancer le runner hors de ce bac a sable. Renfort possible, non integre : Anthropic Sandbox Runtime (`srt`, preversion, Node requis).
+- Cache et journal : `.mcp-cache/` (ignore par Git) ; le journal `calls.log` ne contient ni argument, ni resultat, ni secret.
+- Desactivation : regenerer le projet sans l'option, ou supprimer `tools/mcp_runner/` et les dossiers `mcp-code-execution` des skills.
+{{/if}}

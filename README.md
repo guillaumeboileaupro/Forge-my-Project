@@ -50,7 +50,7 @@ Voir docs/ENGINE.md.
 
 ## Portee de cette version
 
-Genere un AGENTS.md detaille, des skills, la documentation (architecture, plan, TODO, securite, tests, dependances, ADR, contribution avec la commande de protection de branche), des hooks Git et d'agents et une CI GitHub Actions operationnelle (executee pour les neuf profils predefinis par la CI de ce depot), selon les technologies, les agents et les options choisis. Les serveurs MCP ne sont configures que sur selection explicite (catalogue verifie, permissions minimales, aucun secret) et ne sont ni installes ni demarres par l'outil. Ne garantit pas qu'un projet genere est exempt de vulnerabilites.
+Genere un AGENTS.md detaille, des skills, la documentation (architecture, plan, TODO, securite, tests, dependances, ADR, contribution avec la commande de protection de branche), des hooks Git et d'agents et une CI GitHub Actions operationnelle (executee pour les neuf profils predefinis par la CI de ce depot), selon les technologies, les agents et les options choisis. Les serveurs MCP ne sont configures que sur selection explicite (catalogue verifie, permissions minimales, aucun secret) et ne sont ni installes ni demarres par l'outil. Option Code Execution MCP, desactivee par defaut et proposee seulement avec un serveur MCP choisi : runner local `tools/mcp_runner/` (Python, sans dependance) et skill `mcp-code-execution` pour Claude Code et Codex, qui enchainent des outils MCP dans un script borne (voir docs/MCP.md du projet genere). Ne garantit pas qu'un projet genere est exempt de vulnerabilites.
 
 ## Plateformes et configuration
 

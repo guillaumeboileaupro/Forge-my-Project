@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "code-execution-claude",
+  "description": "Skill Claude Code d'utilisation du runner de Code Execution MCP (issue #75).",
+  "priority": 43,
+  "when": {"options": {"mcp": true, "code_execution": true}, "agents_any": ["claude"]},
+  "files": [{"path": ".claude/skills/mcp-code-execution/SKILL.md", "template": "mcp/code-execution/SKILL.md.tmpl"}]
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "option-code-execution",
+  "description": "Runner local de Code Execution pour les outils MCP choisis (issue #75) ; desactive par defaut.",
+  "priority": 42,
+  "when": {"options": {"mcp": true, "code_execution": true}},
+  "files": [
+    {"path": "tools/mcp_runner/mcp_run.py", "template": "mcp/runner/mcp_run.py.tmpl"},
+    {"path": "tools/mcp_runner/forge_mcp_runner/__init__.py", "template": "mcp/runner/forge_mcp_runner/__init__.py.tmpl"},
+    {"path": "tools/mcp_runner/forge_mcp_runner/__main__.py", "template": "mcp/runner/forge_mcp_runner/__main__.py.tmpl"},
+    {"path": "tools/mcp_runner/forge_mcp_runner/catalog.py", "template": "mcp/runner/forge_mcp_runner/catalog.py.tmpl"},
+    {"path": "tools/mcp_runner/forge_mcp_runner/child.py", "template": "mcp/runner/forge_mcp_runner/child.py.tmpl"},
+    {"path": "tools/mcp_runner/forge_mcp_runner/cli.py", "template": "mcp/runner/forge_mcp_runner/cli.py.tmpl"},
+    {"path": "tools/mcp_runner/forge_mcp_runner/client.py", "template": "mcp/runner/forge_mcp_runner/client.py.tmpl"},
+    {"path": "tools/mcp_runner/forge_mcp_runner/policy.py", "template": "mcp/runner/forge_mcp_runner/policy.py.tmpl"},
+    {"path": "tools/mcp_runner/forge_mcp_runner/runner.py", "template": "mcp/runner/forge_mcp_runner/runner.py.tmpl"},
+    {"path": "tools/mcp_runner/servers.json", "template": "mcp/code-execution/servers.json.tmpl"},
+    {"path": "tools/mcp_runner/policy.json", "template": "mcp/code-execution/policy.json.tmpl"}
+  ],
+  "sections": {
+    "security": ["Code Execution MCP : scripts d'enchainement executes par tools/mcp_runner dans le bac a sable natif de l'agent ; outils limites a tools/mcp_runner/policy.json, confirmation explicite de l'utilisateur pour tout outil non annonce en lecture seule, aucun secret transmis au script ni journalise."]
+  }
+}

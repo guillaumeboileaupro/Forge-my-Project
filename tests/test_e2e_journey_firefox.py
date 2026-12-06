@@ -82,6 +82,22 @@ class FirefoxJourneyTests(unittest.TestCase):
         self.check('input[name="q-tech"][value="ruff"]')
         self.wait("return window.forgeJourney.state.validation === 'valid'")
 
+    def test_code_execution_option_follows_mcp_selection(self):
+        """Issue #75 : option desactivee par defaut, proposee seulement avec un serveur MCP choisi."""
+        self.ready_plan()
+        self.click('#step-list [data-step="mcp"]')
+        self.assertFalse(self.js("return Boolean(document.querySelector('input[name=\"q-code-execution\"]'))"))
+        self.check('input[name="q-mcp"][value="github"]')
+        self.assertFalse(self.js("return document.querySelector('input[name=\"q-code-execution\"]').checked"))
+        self.assertFalse(self.js("return window.forgeJourney.config().options.code_execution"))
+        self.check('input[name="q-code-execution"]')
+        self.assertEqual(self.js("return window.forgeJourney.config().options"), {"mcp": True, "code_execution": True})
+        self.wait("return window.forgeJourney.state.validation === 'valid' && window.forgeJourney.state.plan"
+                  " .graph.files.some(f => f.path === 'tools/mcp_runner/policy.json')")
+        self.check('input[name="q-mcp"][value="github"]')  # plus aucun serveur : option retiree
+        self.assertFalse(self.js("return Boolean(document.querySelector('input[name=\"q-code-execution\"]'))"))
+        self.assertEqual(self.js("return window.forgeJourney.config().options"), {"mcp": False, "code_execution": False})
+
     def test_tree_and_diagram_share_the_selection(self):
         self.ready_plan()
         self.assertTrue(self.js("return document.querySelectorAll('#tree [data-path]').length > 10"))

@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "templates" / "mcp" / "runner"))
 sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
+import runner_source  # noqa: E402,F401  (rend forge_mcp_runner importable)
 
 from forge_mcp_runner.client import (  # noqa: E402
     HttpSession, McpError, StdioSession, connect, load_servers)
