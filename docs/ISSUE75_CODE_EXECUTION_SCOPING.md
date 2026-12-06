@@ -1,6 +1,6 @@
 # CE-01 — Cadrage : Skill de Code Execution pour les outils MCP (issue #75)
 
-Statut : cadrage, **aucun code** avant validation des décisions de la section 7. Rédigé le 06/12/2026. Les faits externes portent leur source et leur date de vérification ; ce qui n'a pas pu être vérifié est marqué NON VERIFIE.
+Statut : cadrage validé ; décisions de la section 7 prises par le propriétaire le 06/12/2026. Rédigé le 06/12/2026. Les faits externes portent leur source et leur date de vérification ; ce qui n'a pas pu être vérifié est marqué NON VERIFIE.
 
 ## 1. Objectif et périmètre
 
@@ -57,7 +57,7 @@ Outils disponibles :
 
 Fichiers générés uniquement si l'option est cochée (en plus de l'option `mcp` existante) :
 - `.claude/skills/mcp-code-execution/SKILL.md` et `.agents/skills/mcp-code-execution/SKILL.md` : même contenu adapté à chaque agent (découverte, écriture du script, limites, confirmation, traitement des erreurs, résultats = données non fiables).
-- `tools/mcp_runner/` : runner Python sans dépendance obligatoire hors client MCP (décision 3).
+- `tools/mcp_runner/` : runner Python sans aucune dépendance (décision 3 : client MCP minimal en bibliothèque standard). Source dans Forge : `templates/mcp/runner/forge_mcp_runner/`.
   - `catalog` : liste les outils (nom, description courte) de chaque serveur de `.mcp.json`, recherche par mots-clés ; schéma détaillé chargé à la demande ; cache local `.mcp-cache/` (ignoré par Git) invalidé par l'empreinte de la liste des outils.
   - `run script.py` : exécute un script de l'agent qui reçoit un objet `tools` (appels successifs dans une même session), avec délai, taille de sortie, nombre d'appels et mémoire bornés ; sortie JSON `{ok, result, calls, truncated, error}` ; sorties brutes jamais renvoyées par défaut.
   - Liste d'outils autorisés par projet (`tools/mcp_runner/policy.json`) ; outil hors liste refusé ; outil annoncé destructeur par le serveur (annotation MCP `destructiveHint`) ou listé comme sensible : refusé sans `--confirm` explicite donné par l'utilisateur.
@@ -84,6 +84,13 @@ Interface extensible : l'adaptateur expose `list_tools()` et `call_tool()` ; un 
 3. Client MCP : SDK officiel `mcp` épinglé (demandé par l'issue, mais API récemment changée) ou client minimal en bibliothèque standard (stdio et HTTP JSON-RPC, sans dépendance).
 4. Benchmark : mesure hors ligne déterministe (taille du contexte en octets et en jetons estimés, appels, latence, taux de réussite, sur un serveur MCP simulé) ; mesure avec de vrais agents et l'API de comptage de jetons seulement si le propriétaire fournit une clé et accepte le coût.
 5. Renfort `srt` : documenté comme recommandé, ou intégré à la configuration générée (Node requis).
+
+Décisions retenues (propriétaire, 06/12/2026) :
+1. Option B : Skill + runner Python.
+2. Option désactivée par défaut, proposée seulement si l'option `mcp` est cochée.
+3. Client MCP minimal en bibliothèque standard (stdio et HTTP JSON-RPC), sans dépendance.
+4. Benchmark hors ligne déterministe sur serveur MCP simulé ; pas de mesure avec de vrais agents.
+5. `srt` documenté comme renfort recommandé, non intégré.
 
 ## 8. Cahier de tests (résumé)
 
