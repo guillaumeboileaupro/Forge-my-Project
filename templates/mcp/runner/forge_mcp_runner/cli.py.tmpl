@@ -21,7 +21,8 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def parser():
     main = argparse.ArgumentParser(prog="mcp_run", description="Code Execution pour les outils MCP du projet.")
     main.add_argument("--root", default=".", help="racine du projet (defaut : dossier courant)")
-    main.add_argument("--config", default=".mcp.json", help="configuration MCP, relative a la racine")
+    main.add_argument("--config", default=os.path.join(HERE, "servers.json"),
+                      help="configuration MCP (format .mcp.json), relative a la racine")
     main.add_argument("--policy", default=os.path.join(HERE, "policy.json"), help="liste des outils autorises")
     main.add_argument("--cache", default=".mcp-cache", help="dossier de cache, relatif a la racine")
     commands = main.add_subparsers(dest="command", required=True)

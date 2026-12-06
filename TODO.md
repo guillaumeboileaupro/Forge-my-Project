@@ -570,9 +570,9 @@ Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_S
 |---|---|---|---|---|---|---|
 | CE-01 | Cadrage : mecanismes natifs Claude Code et Codex, options, risques, decisions | Claude | - | 1 j | 0 h 05 (Claude) | DONE |
 | CE-02 | Adaptateur MCP et serveur simule de test | Claude | CE-01 | 2 j | 0 h 04 (Claude) | DONE |
-| CE-03 | Catalogue local et cache | Claude | CE-02 | 1,5 j | 0 h 02 (Claude) | IN PROGRESS |
-| CE-04 | Runner : execution, limites, politique, journal | Claude | CE-02 | 3 j | 0 h 03 (Claude) | IN PROGRESS |
-| CE-05 | Skills des deux agents et integration au generateur | - | CE-03, CE-04 | 2 j | - | TODO |
+| CE-03 | Catalogue local et cache | Claude | CE-02 | 1,5 j | 0 h 02 (Claude) | DONE |
+| CE-04 | Runner : execution, limites, politique, journal | Claude | CE-02 | 3 j | 0 h 03 (Claude) | DONE |
+| CE-05 | Skills des deux agents et integration au generateur | Claude | CE-03, CE-04 | 2 j | 0 h 13 (Claude) | IN PROGRESS |
 | CE-06 | Tests de securite et documentation | - | CE-05 | 2 j | - | TODO |
 | CE-07 | Benchmark reproductible | - | CE-05 | 2 j | - | TODO |
 | CE-08 | Revue independante et livraison | - | CE-06, CE-07 | 1 j | - | TODO |
@@ -594,3 +594,10 @@ Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_S
 - Tests: `tests.test_mcp_runner_run` 17/17 et `tests.test_mcp_runner_client` 15/15 en local (Python 3.12, avertissements de ressources en erreur) ; suites voisines 61 OK, 6 ignores. Syntaxe verifiee aussi sous Python 3.7.
 - Limites: confirmation donnee par l'utilisateur non verifiable techniquement (l'invite de permission native de l'agent sur la commande reste le controle) ; limite memoire POSIX seulement ; sous Windows, temps, appels et taille seulement : NON VERIFIE.
 - Execution IA mesuree (horloge, pas du temps humain): 12 h 52 -> 12:57 (0 h 05). Temps humain reel: non renseigne.
+
+### CE-05 - 6 decembre 2026 (Claude Code, branche feat/issue-75-generator-skills)
+- Livre: option `code_execution` (spec et reponses : desactivee par defaut, refusee sans serveur MCP) ; regles `option-code-execution` (runner `tools/mcp_runner/`, `servers.json` propre au runner donc aussi pour un projet Codex seul, `policy.json` limitee aux serveurs choisis), `code-execution-claude` et `code-execution-codex` (skill `mcp-code-execution`) ; section « Code Execution » de docs/MCP.md (bac a sable natif, `srt` documente non integre, desactivation) ; exclusion Ruff du runner dans les projets Python. Sources du runner renommees en `.py.tmpl` (le moteur n'accepte que des templates `.tmpl`), rendues octet pour octet. Case a cocher dans l'etape MCP du parcours v2, visible seulement avec un serveur choisi.
+- Corrige au passage: le parcours v2 ne proposait jamais le serveur GitHub (liste de types vide = tout projet) ; la verification statique des API signalait le paquet local du runner comme dependance non declaree.
+- Tests: `tests.test_engine_code_execution` 8/8 (sans option : sortie identique ; runner genere lance comme le decrit le skill, contre le serveur simule) ; Firefox parcours v2 7/7 dont la nouvelle case ; suite complete locale : 14 echecs et 33 erreurs, identiques a la reference connue (ecriture locale refusee quand le dossier temporaire est dans le depot ; couvert par la CI).
+- Limites: runner verifie sous Python 3.12 seulement ; `Python 3.9+` annonce, NON VERIFIE ; interface precedente (/v1, /legacy) sans la case (option disponible par import de reponses).
+- Execution IA mesuree (horloge, pas du temps humain): 15 h 42 -> 15:55 (0 h 13). Temps humain reel: non renseigne.

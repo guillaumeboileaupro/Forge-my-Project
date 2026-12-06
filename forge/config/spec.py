@@ -14,7 +14,7 @@ TECH_ID = re.compile(r"^[a-z][a-z0-9-]{0,39}$")
 AGENTS = ("codex", "claude", "copilot")
 SECURITY_LEVELS = ("strict", "hardened")
 PROJECT_TYPES = ("library", "cli", "api", "web")
-OPTIONS = {"mcp": False}
+OPTIONS = {"mcp": False, "code_execution": False}
 FIELDS = {
     "schema_version", "name", "description", "project_type", "architecture", "technologies",
     "versions", "agents", "security", "options", "external_skills", "mcp_servers",
@@ -140,6 +140,8 @@ def mcp_selection(data):
     options = _options(data)
     if options["mcp"] and not servers:
         raise SpecError("options.mcp : selectionner explicitement les serveurs MCP (mcp_servers)")
+    if options["code_execution"] and not servers:
+        raise SpecError("options.code_execution : exige au moins un serveur MCP selectionne (mcp_servers)")
     return servers, dict(options, mcp=bool(servers))
 
 

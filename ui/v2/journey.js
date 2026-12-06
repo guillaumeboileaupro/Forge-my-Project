@@ -11,7 +11,8 @@ const NAME = /^[a-z][a-z0-9-]{1,48}[a-z0-9]$/;
 const DEBOUNCE_MS = 350;
 
 const blankAnswers = () => ({name: '', description: '', project_type: '', architecture: '', technologies: [], versions: {},
-                              agents: [], security: 'strict', mcp_servers: [], external_skills: []});
+                              agents: [], security: 'strict', mcp_servers: [], code_execution: false,
+                              external_skills: []});
 
 const state = {
   catalog: null,
@@ -78,7 +79,9 @@ function versioned() {
 }
 
 function mcpChoices() {
-  return state.catalog.mcp_servers.filter(server => server.project_types.includes(state.answers.project_type));
+  // Liste de types vide : serveur pertinent pour tout projet (forge.mcp.catalog), comme dans l'interface actuelle.
+  return state.catalog.mcp_servers.filter(server => !server.project_types.length
+    || server.project_types.includes(state.answers.project_type));
 }
 
 // Retire les reponses devenues invalides (question masquee) ; retourne les libelles retires.
@@ -114,7 +117,8 @@ function config() {
   return {
     schema_version: 1, name: answers.name, description: answers.description, project_type: answers.project_type,
     architecture: answers.architecture, technologies: [...answers.technologies], versions: {...answers.versions},
-    agents: [...answers.agents], security: answers.security, options: {mcp: answers.mcp_servers.length > 0},
+    agents: [...answers.agents], security: answers.security,
+    options: {mcp: answers.mcp_servers.length > 0, code_execution: answers.code_execution && answers.mcp_servers.length > 0},
     mcp_servers: [...answers.mcp_servers], external_skills: answers.external_skills.map(item => Object.assign({}, item)),
   };
 }
@@ -133,8 +137,9 @@ function applyAnswers(answers) {
   // Comme l'interface actuelle : un profil sans nom ni description conserve ceux deja saisis.
   next.name = state.answers.name;
   next.description = state.answers.description;
+  next.code_execution = Boolean(answers.options && answers.options.code_execution);
   for (const field of Object.keys(next)) {
-    if (!(field in answers)) continue;
+    if (!(field in answers) || field === 'code_execution') continue;
     const value = answers[field];
     next[field] = Array.isArray(value) ? value.map(item => (typeof item === 'object' ? Object.assign({}, item) : item))
       : typeof value === 'object' && value !== null ? Object.assign({}, value) : value;
@@ -240,6 +245,7 @@ function renderSummary() {
     ['Agents', names(answers.agents, state.catalog.agents)],
     ['Sécurité', answers.security || '—'],
     ['Serveurs MCP', answers.mcp_servers.join(', ') || '—'],
+    ['Code Execution MCP', config().options.code_execution ? 'activé' : 'désactivé'],
     ['Skills approuvés', answers.external_skills.map(item => item.name).join(', ') || '—'],
     ['Architecture', answers.architecture.trim() ? 'définie manuellement' : 'suggérée par les règles locales'],
     ['Fichiers du plan', state.plan ? String(state.plan.graph.files.length) : '—'],
@@ -408,7 +414,13 @@ function renderMcp() {
     set.append(el('div', {class: 'tech'}, el('label', {class: 'choice'}, input, ` ${server.name}`),
       el('p', {class: 'muted hint', text: `${server.need} · permissions : ${server.permissions.join(', ') || 'aucune'}`})));
   }
-  return set;
+  if (!state.answers.mcp_servers.length) return set;
+  const input = el('input', {type: 'checkbox', name: 'q-code-execution', checked: state.answers.code_execution});
+  input.addEventListener('change', () => { state.answers.code_execution = input.checked; changed(); });
+  const option = el('fieldset', {class: 'choices'}, el('legend', {text: 'Code Execution MCP (désactivé par défaut)'}),
+    el('div', {class: 'tech'}, el('label', {class: 'choice'}, input, ' Runner local et skill mcp-code-execution'),
+      el('p', {class: 'muted hint', text: "Enchaîner des outils MCP dans un script borné (Python 3.9+) ; outils limités à une liste, confirmation pour toute écriture."})));
+  return el('div', {}, set, option);
 }
 
 // --- Apercu : requetes ordonnees, reponse ancienne ignoree --------------------------

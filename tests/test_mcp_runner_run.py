@@ -11,8 +11,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RUNNER = ROOT / "templates" / "mcp" / "runner"
-sys.path.insert(0, str(RUNNER))
+sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
+import runner_source  # noqa: E402,F401  (rend forge_mcp_runner importable)
 
 from forge_mcp_runner import cli  # noqa: E402
 from forge_mcp_runner.catalog import Catalog, tools_fingerprint  # noqa: E402
@@ -215,7 +215,8 @@ class CliTests(Project):
     def cli(self, *args):
         stream = io.StringIO()
         with redirect_stdout(stream):
-            code = cli.main(["--root", str(self.root), "--policy", str(self.root / "policy.json"), *args])
+            code = cli.main(["--root", str(self.root), "--config", ".mcp.json", "--policy", str(self.root / "policy.json"),
+                             *args])
         return code, json.loads(stream.getvalue())
 
     def test_search_describe_run_end_to_end(self):

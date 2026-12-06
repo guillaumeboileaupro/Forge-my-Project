@@ -57,7 +57,7 @@ Outils disponibles :
 
 Fichiers générés uniquement si l'option est cochée (en plus de l'option `mcp` existante) :
 - `.claude/skills/mcp-code-execution/SKILL.md` et `.agents/skills/mcp-code-execution/SKILL.md` : même contenu adapté à chaque agent (découverte, écriture du script, limites, confirmation, traitement des erreurs, résultats = données non fiables).
-- `tools/mcp_runner/` : runner Python sans aucune dépendance (décision 3 : client MCP minimal en bibliothèque standard). Source dans Forge : `templates/mcp/runner/forge_mcp_runner/`.
+- `tools/mcp_runner/` : runner Python sans aucune dépendance (décision 3 : client MCP minimal en bibliothèque standard). Source dans Forge : `templates/mcp/runner/` (fichiers `.py.tmpl` rendus tels quels, regle `option-code-execution`).
   - `catalog` : liste les outils (nom, description courte) de chaque serveur de `.mcp.json`, recherche par mots-clés ; schéma détaillé chargé à la demande ; cache local `.mcp-cache/` (ignoré par Git) invalidé par l'empreinte de la liste des outils.
   - `run script.py` : exécute un script de l'agent qui reçoit un objet `tools` (appels successifs dans une même session), avec délai, taille de sortie, nombre d'appels et mémoire bornés ; sortie JSON `{ok, result, calls, truncated, error}` ; sorties brutes jamais renvoyées par défaut.
   - Liste d'outils autorisés par projet (`tools/mcp_runner/policy.json`) ; outil hors liste refusé ; outil annoncé destructeur par le serveur (annotation MCP `destructiveHint`) ou listé comme sensible : refusé sans `--confirm` explicite donné par l'utilisateur.
