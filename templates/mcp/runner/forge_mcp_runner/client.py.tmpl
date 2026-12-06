@@ -19,6 +19,7 @@ import re
 import subprocess
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 
 PROTOCOL_VERSION = "2025-06-18"
@@ -27,6 +28,27 @@ CLIENT_INFO = {"name": "forge-mcp-runner", "version": "0.1.0"}
 DEFAULT_TIMEOUT = 30.0
 DEFAULT_MAX_MESSAGE = 4 * 1024 * 1024
 _VAR = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
+LOOPBACK = ("127.0.0.1", "localhost", "::1")
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Aucune redirection suivie : elle renverrait l'en-tete Authorization vers une autre adresse."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def url_allowed(url):
+    """HTTPS, ou HTTP sur la seule boucle locale (nom d'hote exact, pas un prefixe)."""
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = parts.hostname
+    except ValueError:
+        return False
+    return bool(host) and (parts.scheme == "https" or (parts.scheme == "http" and host in LOOPBACK))
 
 
 class McpError(Exception):
@@ -228,7 +250,7 @@ class HttpSession(_Session):
     def __init__(self, url, headers=None, timeout=DEFAULT_TIMEOUT, max_message=DEFAULT_MAX_MESSAGE,
                  secrets=()):
         super().__init__(timeout, max_message)
-        if not url.startswith(("https://", "http://127.0.0.1", "http://localhost")):
+        if not url_allowed(url):
             raise McpError("invalid_config", "URL refusee (HTTPS requis hors boucle locale) : %s" % url)
         self.url = url
         self.headers = dict(headers or {})
@@ -245,7 +267,7 @@ class HttpSession(_Session):
         body = json.dumps(message, ensure_ascii=False).encode("utf-8")
         request = urllib.request.Request(self.url, data=body, headers=headers, method="POST")
         try:
-            response = urllib.request.urlopen(request, timeout=timeout)
+            response = _OPENER.open(request, timeout=timeout)
         except urllib.error.HTTPError as exc:
             exc.close()
             raise McpError("server_error", "HTTP %d pour %s" % (exc.code, message.get("method")), self.secrets)

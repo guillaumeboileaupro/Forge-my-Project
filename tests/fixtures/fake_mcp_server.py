@@ -117,19 +117,32 @@ def run_stdio(argv):
             out.flush()
 
 
-def serve_http(sse=False, token=None, session="sess-42"):
-    """Demarre un serveur HTTP local ; renvoie (serveur, url, requetes recues)."""
+def serve_http(sse=False, token=None, session="sess-42", redirect=None):
+    """Demarre un serveur HTTP local ; renvoie (serveur, url, requetes recues).
+
+    `redirect` : URL vers laquelle toute requete est redirigee (302), pour verifier
+    que le client ne suit jamais une redirection avec son jeton."""
     seen = []
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
 
+        def do_GET(self):  # une redirection 302 suivie deviendrait un GET : il est enregistre
+            seen.append({"method": "GET", "auth": self.headers.get("Authorization")})
+            self.send_response(405)
+            self.end_headers()
+
         def do_POST(self):
             message = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             seen.append({"method": message.get("method"), "session": self.headers.get("Mcp-Session-Id"),
                          "version": self.headers.get("MCP-Protocol-Version"),
                          "auth": self.headers.get("Authorization")})
+            if redirect:
+                self.send_response(302)
+                self.send_header("Location", redirect)
+                self.end_headers()
+                return
             if token and self.headers.get("Authorization") != "Bearer " + token:
                 self.send_response(401)
                 self.end_headers()

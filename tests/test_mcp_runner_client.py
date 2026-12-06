@@ -122,6 +122,25 @@ class HttpTests(unittest.TestCase):
         error = McpError("server_error", "jeton refuse : " + TOKEN, secrets=(TOKEN,))
         self.assertEqual(str(error), "jeton refuse : ***")
 
+    def test_lookalike_hosts_are_not_loopback(self):
+        for url in ("http://localhost.evil.example/mcp", "http://127.0.0.1.evil.example/mcp",
+                    "http://evil.example/?h=localhost", "ftp://localhost/mcp", "https:///mcp"):
+            with self.subTest(url=url), self.assertRaises(McpError) as error:
+                HttpSession(url)
+            self.assertEqual(error.exception.kind, "invalid_config")
+        for url in ("http://localhost:8080/mcp", "http://127.0.0.1/mcp", "http://[::1]:9/mcp", "https://h.example/"):
+            with self.subTest(url=url):
+                HttpSession(url)
+
+    def test_redirect_is_never_followed_with_the_token(self):
+        target_url, target_seen = self.start()
+        url, _ = self.start(redirect=target_url)
+        with self.assertRaises(McpError) as error:
+            connect(self.entry(url), env={"FORGE_TEST_TOKEN": TOKEN})
+        self.assertEqual(error.exception.kind, "server_error")
+        self.assertIn("302", str(error.exception))
+        self.assertEqual(target_seen, [], "la cible de la redirection n'a recu aucune requete")
+
     def test_plain_http_refused_outside_loopback_and_unreachable_server(self):
         with self.assertRaises(McpError) as plain:
             HttpSession("http://example.com/mcp")

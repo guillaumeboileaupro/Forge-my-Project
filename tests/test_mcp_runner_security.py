@@ -75,14 +75,40 @@ class ProcessTests(Base):
                     time.sleep(0.05)
                 self.assertFalse(alive(pid), "processus lance par le script encore vivant : %s" % output)
 
+    @unittest.skipUnless(os.name == "posix", "sessions POSIX")
+    def test_process_escaping_the_group_never_holds_the_channel(self):
+        """Un processus place dans sa propre session survit au groupe, mais sans le canal : pas de blocage."""
+        pid_file = self.root / "pid"
+        started = time.monotonic()
+        output = self.run_script("""
+            import subprocess, sys
+            proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], start_new_session=True)
+            open(%r, "w").write(str(proc.pid))
+            result = "fini"
+        """ % str(pid_file))
+        pid = int(pid_file.read_text())
+        self.addCleanup(lambda: alive(pid) and os.kill(pid, 9))
+        self.assertEqual(output["result"], "fini")
+        self.assertLess(time.monotonic() - started, 10, "le runner attend un processus qui a garde le canal")
+        fds = os.listdir("/proc/%d/fd" % pid) if os.path.isdir("/proc/%d/fd" % pid) else []
+        targets = {os.readlink("/proc/%d/fd/%s" % (pid, fd)) for fd in fds if fd in ("0", "1")}
+        self.assertFalse([t for t in targets if t.startswith("pipe:")], targets)
+
+    def test_runner_reused_reports_only_its_own_calls(self):
+        path = self.root / "one.py"
+        path.write_text('tools.call("fake.echo", {"text": "a"})\nresult = 1', encoding="utf-8")
+        runner = Runner(SERVERS, Policy(("fake.*",), ()), self.cache, Limits(), cwd=str(self.root))
+        runner.run(str(path))
+        self.assertEqual(len(runner.run(str(path))["calls"]), 1)
+
     def test_script_cannot_bypass_policy_by_talking_to_the_parent(self):
         """Le canal vers le parent n'accepte que des appels d'outils, eux-memes soumis a la politique."""
         output = self.run_script("""
-            import json, sys
-            out = sys.__stdout__
+            import json
+            out = tools._out
             out.write(json.dumps({"call": "fake.delete_item", "arguments": {"id": 1}}) + "\\n")
             out.flush()
-            reply = json.loads(sys.__stdin__.readline())
+            reply = json.loads(tools._in.readline())
             result = reply
         """)
         self.assertTrue(output["ok"], output)
@@ -107,12 +133,21 @@ class ProcessTests(Base):
                 result = error.kind
         """)
         self.assertEqual(bad_arguments["result"], "invalid_argument")
-        garbage = self.run_script("""
-            import sys
-            sys.__stdout__.write("pas du JSON\\n")
-            sys.__stdout__.flush()
+        for line in ("pas du JSON", "[1, 2]", "42", "null"):
+            with self.subTest(line=line):
+                garbage = self.run_script("""
+                    tools._out.write(%r + "\\n")
+                    tools._out.flush()
+                """ % line)
+                self.assertEqual(garbage["error"]["kind"], "protocol")
+        printed = self.run_script("""
+            import os, sys
+            print("vers la sortie standard")
+            os.write(1, b"ecrit sur le descripteur 1\\n")
+            sys.__stdout__.write("et via sys.__stdout__\\n")
+            result = "ok"
         """)
-        self.assertEqual(garbage["error"]["kind"], "protocol")
+        self.assertEqual(printed["result"], "ok", "les sorties du script n'atteignent jamais le canal")
 
 
 class SecretTests(Base):

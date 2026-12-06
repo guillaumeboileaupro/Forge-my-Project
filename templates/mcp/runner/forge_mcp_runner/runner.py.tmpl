@@ -142,6 +142,7 @@ class Runner:
 
     # -- execution du script -------------------------------------------------------------------
     def run(self, script, confirmed=()):
+        self.calls = []
         confirmed = set(confirmed)
         deadline = time.monotonic() + self.limits.timeout
         if not os.path.isfile(script):
@@ -190,6 +191,8 @@ class Runner:
             try:
                 message = json.loads(line)
             except ValueError:
+                message = None
+            if not isinstance(message, dict):
                 return self._output(False, error=("protocol", "message du script illisible"))
             if "done" in message:
                 if message["done"]:
