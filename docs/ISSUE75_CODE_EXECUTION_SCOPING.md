@@ -38,7 +38,7 @@ Proposer, dans les projets générés par Forge-my-Project, une option locale qu
 | Bac à sable des commandes | Oui sous Linux : bubblewrap + socat, filtrage réseau par proxy et liste de domaines ([doc](https://code.claude.com/docs/en/sandboxing)) | Oui : modes `read-only`, `workspace-write`, `danger-full-access` ; bubblewrap sous Linux ([doc](https://developers.openai.com/codex/concepts/sandboxing)) | Le script lancé par l'agent hérite de ce bac à sable : l'isolation peut s'appuyer dessus |
 | Enchaîner des appels dans un script, résultat filtré | Non natif | Non natif | **Valeur propre de l'issue** : le runner |
 
-Approche de référence : article d'Anthropic « Code execution with MCP » ([lien](https://www.anthropic.com/engineering/code-execution-with-mcp)) : outils présentés comme une API de code, résultats intermédiaires gardés dans l'environnement d'exécution, découverte progressive. Les pourcentages de gain publiés ne sont pas repris : le benchmark (section 8) mesurera.
+Approche de référence : article d'Anthropic « Code execution with MCP » ([lien](https://www.anthropic.com/engineering/code-execution-with-mcp)) : outils présentés comme une API de code, résultats intermédiaires gardés dans l'environnement d'exécution, découverte progressive. Les pourcentages de gain publiés ne sont pas repris : voir les mesures de [CODE_EXECUTION_BENCHMARK.md](CODE_EXECUTION_BENCHMARK.md) (CE-07).
 
 Outils disponibles :
 - SDK MCP Python officiel : paquet `mcp`, dernière version vue 2.3.0, API client changée entre 1.x (`ClientSession`, `stdio_client`) et 2.x (`Client`) ([PyPI](https://pypi.org/project/mcp)). Risque de stabilité à prendre en compte.

@@ -32,6 +32,25 @@ TOOLS = [
 ]
 
 
+def synthetic_tools(count):
+    """Outils supplementaires deterministes (taille realiste de schema) pour le benchmark CE-07."""
+    tools = []
+    for index in range(count):
+        tools.append({
+            "name": "resource_%02d_get" % index,
+            "description": "Lit la ressource %02d du projet : filtres par etat, auteur, etiquette et date ; "
+                           "pagination par curseur." % index,
+            "inputSchema": {"type": "object", "properties": {
+                "state": {"type": "string", "enum": ["open", "closed", "all"], "description": "Etat recherche."},
+                "author": {"type": "string", "description": "Identifiant de l'auteur."},
+                "labels": {"type": "array", "items": {"type": "string"}, "description": "Etiquettes exigees."},
+                "since": {"type": "string", "format": "date-time", "description": "Date minimale (ISO 8601)."},
+                "cursor": {"type": "string", "description": "Curseur de la page suivante."},
+                "per_page": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Taille de page."}}},
+            "annotations": {"readOnlyHint": True}})
+    return tools
+
+
 def call(name, args):
     if name == "echo":
         if not isinstance(args.get("text"), str):
@@ -50,8 +69,9 @@ def call(name, args):
     return None, {"code": -32602, "message": "outil inconnu : %s" % name}
 
 
-def handle(message):
+def handle(message, tools=None):
     """Reponse JSON-RPC a un message client, ou None pour une notification."""
+    tools = TOOLS if tools is None else tools
     method, ident = message.get("method"), message.get("id")
     if ident is None:
         return None
@@ -62,8 +82,8 @@ def handle(message):
                   "serverInfo": {"name": "fake-mcp", "version": "1.0.0"}}
     elif method == "tools/list":
         start = int(params.get("cursor") or 0)
-        result = {"tools": TOOLS[start:start + PAGE]}
-        if start + PAGE < len(TOOLS):
+        result = {"tools": tools[start:start + PAGE]}
+        if start + PAGE < len(tools):
             result["nextCursor"] = str(start + PAGE)
     elif method == "tools/call":
         result, error = call(params.get("name"), params.get("arguments") or {})
@@ -79,6 +99,7 @@ def handle(message):
 def run_stdio(argv):
     noise, ping = "--noise" in argv, "--ping" in argv
     crash = argv[argv.index("--crash-on") + 1] if "--crash-on" in argv else None
+    tools = TOOLS + synthetic_tools(int(argv[argv.index("--extra") + 1]) if "--extra" in argv else 0)
     out = sys.stdout
     for line in sys.stdin:
         message = json.loads(line)
@@ -90,7 +111,7 @@ def run_stdio(argv):
             out.write(json.dumps({"jsonrpc": "2.0", "id": "srv-1", "method": "ping"}) + "\n")
             out.flush()
             json.loads(sys.stdin.readline())  # reponse du client au ping
-        reply = handle(message)
+        reply = handle(message, tools)
         if reply is not None:
             out.write(json.dumps(reply) + "\n")
             out.flush()

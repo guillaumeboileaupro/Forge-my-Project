@@ -573,8 +573,8 @@ Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_S
 | CE-03 | Catalogue local et cache | Claude | CE-02 | 1,5 j | 0 h 02 (Claude) | DONE |
 | CE-04 | Runner : execution, limites, politique, journal | Claude | CE-02 | 3 j | 0 h 03 (Claude) | DONE |
 | CE-05 | Skills des deux agents et integration au generateur | Claude | CE-03, CE-04 | 2 j | 0 h 13 (Claude) | DONE |
-| CE-06 | Tests de securite et documentation | Claude | CE-05 | 2 j | 0 h 06 (Claude) | IN PROGRESS |
-| CE-07 | Benchmark reproductible | - | CE-05 | 2 j | - | TODO |
+| CE-06 | Tests de securite et documentation | Claude | CE-05 | 2 j | 0 h 06 (Claude) | DONE |
+| CE-07 | Benchmark reproductible | Claude | CE-05 | 2 j | 0 h 05 (Claude) | IN PROGRESS |
 | CE-08 | Revue independante et livraison | - | CE-06, CE-07 | 1 j | - | TODO |
 
 ### CE-01 - 6 decembre 2026 (Claude Code, branche docs/issue-75-code-execution-scoping)
@@ -608,3 +608,9 @@ Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_S
 - Documente: modele de menace (docs/SECURITY.md, docs/MCP.md genere, skill, cadrage) : le runner borne et filtre mais n'isole pas d'un script malveillant ; le bac a sable natif de l'agent reste la protection.
 - Tests: runner, client, securite et generation 52/52 en local (Python 3.12, avertissements de ressources en erreur).
 - Execution IA mesuree (horloge, pas du temps humain): 16 h 12 -> 16:18 (0 h 06). Temps humain reel: non renseigne.
+
+### CE-07 - 6 decembre 2026 (Claude Code, branche feat/issue-75-benchmark)
+- Livre: `scripts/benchmark_code_execution.py` (hors ligne, sans cle d'API), `tests/test_code_execution_benchmark.py`, `docs/CODE_EXECUTION_BENCHMARK.md` ; serveur simule enrichi d'outils synthetiques (`--extra N`).
+- Resultats (machine locale, 5 repetitions, 65 outils) : contexte de 237 874 a 627 octets (S1, gros resultat) et de 35 750 a 1 216 (S2, enchainement de 7 appels) face au chargement differe seul ; appel unique court : runner moins bon (482 contre 276 octets). Latence ajoutee : 0,1 a 0,2 s a cache chaud, environ 0,3 s de plus a froid. Jetons estimes (octets / 4), non comptes.
+- Limites: serveur simule (tailles des vrais serveurs NON VERIFIE) ; tours de modele economises non mesures.
+- Execution IA mesuree (horloge, pas du temps humain): 16 h 55 -> 17:00 (0 h 05). Temps humain reel: non renseigne.
