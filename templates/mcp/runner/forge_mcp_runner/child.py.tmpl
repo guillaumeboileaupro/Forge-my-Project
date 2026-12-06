@@ -57,10 +57,15 @@ class Tools:
 
 
 def main(path):
-    channel_in = sys.stdin
-    channel_out = sys.stdout
+    # Canal du protocole sur des copies non heritables des descripteurs 0 et 1 (PEP 446) ;
+    # 0 et 1 sont ensuite rediriges : un processus lance par le script n'herite jamais du canal.
+    channel_in = os.fdopen(os.dup(0), "r", encoding="utf-8")
+    channel_out = os.fdopen(os.dup(1), "w", encoding="utf-8")
+    devnull = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(devnull, 0)
+    os.close(devnull)
+    os.dup2(2, 1)
     sys.stdout = sys.stderr
-    sys.stdin = open(os.devnull)
     scope = {"tools": Tools(channel_in, channel_out), "ToolError": ToolError, "result": None}
     try:
         scope = runpy.run_path(path, init_globals=scope, run_name="__main__")
