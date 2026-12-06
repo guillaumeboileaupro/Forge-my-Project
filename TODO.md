@@ -569,9 +569,9 @@ Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_S
 | ID | Tache | Agent | Depend de | Estimation | Temps IA | Statut |
 |---|---|---|---|---|---|---|
 | CE-01 | Cadrage : mecanismes natifs Claude Code et Codex, options, risques, decisions | Claude | - | 1 j | 0 h 05 (Claude) | DONE |
-| CE-02 | Adaptateur MCP et serveur simule de test | Claude | CE-01 | 2 j | 0 h 04 (Claude) | IN PROGRESS |
-| CE-03 | Catalogue local et cache | - | CE-02 | 1,5 j | - | TODO |
-| CE-04 | Runner : execution, limites, politique, journal | - | CE-02 | 3 j | - | TODO |
+| CE-02 | Adaptateur MCP et serveur simule de test | Claude | CE-01 | 2 j | 0 h 04 (Claude) | DONE |
+| CE-03 | Catalogue local et cache | Claude | CE-02 | 1,5 j | 0 h 02 (Claude) | IN PROGRESS |
+| CE-04 | Runner : execution, limites, politique, journal | Claude | CE-02 | 3 j | 0 h 03 (Claude) | IN PROGRESS |
 | CE-05 | Skills des deux agents et integration au generateur | - | CE-03, CE-04 | 2 j | - | TODO |
 | CE-06 | Tests de securite et documentation | - | CE-05 | 2 j | - | TODO |
 | CE-07 | Benchmark reproductible | - | CE-05 | 2 j | - | TODO |
@@ -587,3 +587,10 @@ Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_S
 - Tests: `tests.test_mcp_runner_client` 15/15 en local (Python 3.12, avertissements de ressources traites en erreurs) ; suites voisines (generateur, MCP, securite, CI, hooks) 70 OK, 6 ignores.
 - Limites: versions de protocole acceptees 2025-06-18, 2025-03-26, 2024-11-05 ; non teste contre les vrais serveurs GitHub et Playwright (reseau, jeton) : NON VERIFIE ; champ `env` des entrees stdio non pris en charge (Forge n'en genere pas).
 - Execution IA mesuree (horloge, pas du temps humain): 12 h 01 -> 12:05 (0 h 04). Temps humain reel: non renseigne.
+
+### CE-03 et CE-04 - 6 decembre 2026 (Claude Code, branche feat/issue-75-catalog-runner)
+- Livre (`templates/mcp/runner/`) : `catalog.py` (recherche par mots-cles, schema a la demande, cache `.mcp-cache/catalog.json` invalide par configuration, age ou empreinte observee ; dossier de cache auto-ignore par Git), `policy.py`, `runner.py` et `child.py` (script de l'agent dans un processus enfant `python -I` sans variable secrete, appels relayes et controles par le parent), `cli.py` et `mcp_run.py` (`search`, `describe`, `run`, sortie JSON).
+- Securite : sans `policy.json` tout est refuse ; outil hors liste refuse avant toute connexion ; confirmation exacte `--confirm serveur.outil` pour tout outil non annonce en lecture seule (defaut du protocole MCP) ou liste sensible ; politique evaluee sur les annotations courantes, jamais sur le cache ; secrets masques dans la sortie ; journal sans argument ni resultat. Pas d'`exec` direct (`runpy`), aucune exception Semgrep.
+- Tests: `tests.test_mcp_runner_run` 17/17 et `tests.test_mcp_runner_client` 15/15 en local (Python 3.12, avertissements de ressources en erreur) ; suites voisines 61 OK, 6 ignores. Syntaxe verifiee aussi sous Python 3.7.
+- Limites: confirmation donnee par l'utilisateur non verifiable techniquement (l'invite de permission native de l'agent sur la commande reste le controle) ; limite memoire POSIX seulement ; sous Windows, temps, appels et taille seulement : NON VERIFIE.
+- Execution IA mesuree (horloge, pas du temps humain): 12 h 52 -> 12:57 (0 h 05). Temps humain reel: non renseigne.
