@@ -12,12 +12,13 @@ import json
 import os
 import queue
 import re
+import signal
 import subprocess
 import sys
 import threading
 import time
 
-from .catalog import Catalog, prepare_cache_dir
+from .catalog import Catalog, prepare_cache_dir, write_file
 from .client import DEFAULT_MAX_MESSAGE, McpError, connect
 
 CHILD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "child.py")
@@ -47,6 +48,18 @@ def _limit_resources(limits):
         cpu = int(limits.timeout) + 1
         resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
     return apply if os.name == "posix" else None
+
+
+def _kill_tree(child):
+    """Arrete le script et tout processus qu'il a lance (groupe de session dedie sous POSIX)."""
+    if os.name == "posix":
+        try:
+            os.killpg(child.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+    elif child.poll() is None:
+        child.kill()
+    child.wait()
 
 
 class Runner:
@@ -83,7 +96,10 @@ class Runner:
             self.sessions[server_id] = session
             tools = session.list_tools()  # annotations courantes : jamais celles du cache pour la politique
             self.tools[server_id] = {t["name"]: t for t in tools}
-            self.catalog.update(server_id, tools)
+            try:
+                self.catalog.update(server_id, tools)
+            except (McpError, OSError):
+                pass  # cache indisponible ou refuse : l'appel n'en depend pas
         return self.sessions[server_id]
 
     def _call(self, qualified, arguments, confirmed, deadline):
@@ -118,11 +134,10 @@ class Runner:
         try:
             prepare_cache_dir(self.cache_dir)
             path = os.path.join(self.cache_dir, LOG_FILE)
-            if os.path.exists(path) and os.path.getsize(path) > LOG_LIMIT:
+            if os.path.isfile(path) and not os.path.islink(path) and os.path.getsize(path) > LOG_LIMIT:
                 os.replace(path, path + ".1")
-            with open(path, "a", encoding="utf-8") as handle:
-                handle.write(json.dumps(dict(entry, at=int(time.time()))) + "\n")
-        except OSError:
+            write_file(path, json.dumps(dict(entry, at=int(time.time()))) + "\n", append=True)
+        except (McpError, OSError):
             pass  # le journal ne doit jamais faire echouer l'execution
 
     # -- execution du script -------------------------------------------------------------------
@@ -135,7 +150,7 @@ class Runner:
         try:
             child = subprocess.Popen([sys.executable, "-I", CHILD, os.path.abspath(script)], cwd=self.cwd, env=env,
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                     preexec_fn=_limit_resources(self.limits))
+                                     preexec_fn=_limit_resources(self.limits), start_new_session=os.name == "posix")
         except OSError as error:
             return self._output(False, error=("internal", "lancement du script impossible : %s" % error.strerror))
         lines = queue.Queue()
@@ -150,9 +165,7 @@ class Runner:
         try:
             return self._drive(child, lines, confirmed, deadline)
         finally:
-            if child.poll() is None:
-                child.kill()
-            child.wait()
+            _kill_tree(child)
             for stream in (child.stdin, child.stdout):
                 try:
                     stream.close()

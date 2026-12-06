@@ -77,6 +77,8 @@ Interface extensible : l'adaptateur expose `list_tools()` et `call_tool()` ; un 
 | Gain réel faible pour Claude Code (tool search natif) | Effort inutile | Benchmark avant généralisation ; option désactivée par défaut |
 | Python absent dans un projet Node, Go, Java ou Rust | Option inutilisable | Prérequis affiché à la sélection ; diagnostic du générateur |
 
+Modèle de menace retenu après CE-06 (détail : `docs/SECURITY.md`, section « Code Execution MCP ») : le runner protège contre les erreurs et les fuites accidentelles (politique, confirmation, environnement sans jeton, masquage, bornes, arrêt du groupe de processus, cache sans lien symbolique) ; il ne protège pas contre un script malveillant, qui peut lire l'environnement d'autres processus de l'utilisateur. Cette protection relève du bac à sable natif de l'agent.
+
 ## 7. Décisions à valider par le propriétaire
 
 1. Option B (Skill + runner Python, isolation par le bac à sable natif de l'agent, limites du runner) plutôt que A, C ou D.

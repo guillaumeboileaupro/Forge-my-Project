@@ -52,6 +52,7 @@ Le runner local `tools/mcp_runner/` permet a l'agent d'enchainer plusieurs outil
 - Configuration propre au runner : `tools/mcp_runner/servers.json` (memes serveurs et memes variables de jeton que ci-dessus, aucun secret).
 - Politique : `tools/mcp_runner/policy.json`. Seuls les outils listes dans `allow` sont appeles ; tout outil non annonce en lecture seule par son serveur, ou liste dans `sensitive`, exige `--confirm serveur.outil`, a donner seulement avec l'accord explicite de l'utilisateur.
 - Isolation : le script tourne dans un processus enfant sans variable d'environnement secrete, avec limites de temps, d'appels, de sortie et de memoire (memoire : Linux et macOS). L'isolation forte reste le bac a sable natif de l'agent (Claude Code : sandbox ; Codex : modes `read-only` ou `workspace-write`) : ne pas lancer le runner hors de ce bac a sable. Renfort possible, non integre : Anthropic Sandbox Runtime (`srt`, preversion, Node requis).
-- Cache et journal : `.mcp-cache/` (ignore par Git) ; le journal `calls.log` ne contient ni argument, ni resultat, ni secret.
+- Limite : le runner evite les fuites accidentelles, il n'arrete pas un script malveillant. Un tel script s'execute avec vos droits et peut lire vos fichiers ou l'environnement d'autres processus (dont celui de l'agent et ses jetons) : seul le bac a sable natif l'en empeche. Relire tout script avant d'accepter son execution hors de ce bac a sable.
+- Cache et journal : `.mcp-cache/` (ignore par Git, jamais un lien symbolique) ; le journal `calls.log` ne contient ni argument, ni resultat, ni secret.
 - Desactivation : regenerer le projet sans l'option, ou supprimer `tools/mcp_runner/` et les dossiers `mcp-code-execution` des skills.
 {{/if}}

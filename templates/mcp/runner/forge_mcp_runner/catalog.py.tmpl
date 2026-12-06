@@ -48,12 +48,25 @@ def is_read_only(tool):
     return (tool.get("annotations") or {}).get("readOnlyHint") is True
 
 
+NOFOLLOW = getattr(os, "O_NOFOLLOW", 0)
+
+
 def prepare_cache_dir(path):
+    """Cree le dossier de cache ; refuse un lien symbolique (ecriture detournee hors du projet)."""
+    if os.path.islink(path):
+        raise McpError("invalid_config", "dossier de cache refuse : %s est un lien symbolique" % path)
     os.makedirs(path, exist_ok=True)
     ignore = os.path.join(path, ".gitignore")
-    if not os.path.exists(ignore):
-        with open(ignore, "w", encoding="utf-8") as handle:
-            handle.write("*\n")
+    if not os.path.lexists(ignore):
+        write_file(ignore, "*\n")
+
+
+def write_file(path, text, append=False):
+    """Ecrit sans suivre de lien symbolique (O_NOFOLLOW : le dernier element ne peut pas etre un lien)."""
+    flags = os.O_WRONLY | os.O_CREAT | NOFOLLOW | (os.O_APPEND if append else os.O_TRUNC)
+    descriptor = os.open(path, flags, 0o600)
+    with os.fdopen(descriptor, "a" if append else "w", encoding="utf-8") as handle:
+        handle.write(text)
 
 
 class Catalog:
@@ -81,9 +94,8 @@ class Catalog:
     def _save(self):
         prepare_cache_dir(self.cache_dir)
         temporary = self.path + ".tmp"
-        with open(temporary, "w", encoding="utf-8") as handle:
-            json.dump({"version": CACHE_VERSION, "servers": self._cache}, handle, ensure_ascii=False)
-        os.replace(temporary, self.path)
+        write_file(temporary, json.dumps({"version": CACHE_VERSION, "servers": self._cache}, ensure_ascii=False))
+        os.replace(temporary, self.path)  # remplace l'entree elle-meme, meme si c'etait un lien
 
     def _fresh(self, server_id):
         cached = self._cache.get(server_id)
