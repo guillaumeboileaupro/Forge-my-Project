@@ -564,12 +564,12 @@ Activation decidee par le proprietaire le 29/11/2026, avant la stabilisation de 
 
 ## Issue #75 - Skill de Code Execution pour les outils MCP (ouverte le 03/12/2026)
 
-Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_SCOPING.md). Aucun code avant validation des decisions de sa section 7. Estimations non mesurees ; les durees d'execution IA ne sont jamais du temps humain.
+Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_SCOPING.md). Decisions de sa section 7 prises le 06/12/2026 : option B, desactivee par defaut, client MCP minimal en bibliotheque standard, benchmark hors ligne, srt documente. Estimations non mesurees ; les durees d'execution IA ne sont jamais du temps humain.
 
 | ID | Tache | Agent | Depend de | Estimation | Temps IA | Statut |
 |---|---|---|---|---|---|---|
-| CE-01 | Cadrage : mecanismes natifs Claude Code et Codex, options, risques, decisions | Claude | - | 1 j | 0 h 05 (Claude) | IN PROGRESS |
-| CE-02 | Adaptateur MCP et serveur simule de test | - | CE-01 | 2 j | - | TODO |
+| CE-01 | Cadrage : mecanismes natifs Claude Code et Codex, options, risques, decisions | Claude | - | 1 j | 0 h 05 (Claude) | DONE |
+| CE-02 | Adaptateur MCP et serveur simule de test | Claude | CE-01 | 2 j | 0 h 04 (Claude) | IN PROGRESS |
 | CE-03 | Catalogue local et cache | - | CE-02 | 1,5 j | - | TODO |
 | CE-04 | Runner : execution, limites, politique, journal | - | CE-02 | 3 j | - | TODO |
 | CE-05 | Skills des deux agents et integration au generateur | - | CE-03, CE-04 | 2 j | - | TODO |
@@ -580,4 +580,10 @@ Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_S
 ### CE-01 - 6 decembre 2026 (Claude Code, branche docs/issue-75-code-execution-scoping)
 - Livre: cadrage. Constat principal : le chargement differe des schemas MCP existe deja nativement dans Claude Code (tool search, actif par defaut) ; non verifie pour Codex. La valeur propre de l'issue est le runner (enchainer des appels, resultat filtre et borne). Recommandation : option B, Skill + runner Python, isolation par le bac a sable natif de l'agent plus limites du runner.
 - Execution IA mesuree (horloge, pas du temps humain): 10 h 21 -> 10:26 (0 h 05). Temps humain reel: non renseigne.
-- Reste: decisions 1 a 5 de la section 7 par le proprietaire.
+- Decisions 1 a 5 prises par le proprietaire le 06/12/2026 (options recommandees).
+
+### CE-02 - 6 decembre 2026 (Claude Code, branche feat/issue-75-mcp-adapter)
+- Livre: client MCP minimal (`templates/mcp/runner/forge_mcp_runner/client.py`, bibliotheque standard) : stdio et HTTP (JSON, SSE, `Mcp-Session-Id`, `MCP-Protocol-Version`), `list_tools` pagine, `call_tool`, erreurs typees (`timeout`, `too_large`, `server_unavailable`, `server_error`, `missing_secret`, `invalid_config`, `invalid_argument`, `protocol`), jetons masques ; HTTP en clair refuse hors boucle locale. Serveur simule `tests/fixtures/fake_mcp_server.py`.
+- Tests: `tests.test_mcp_runner_client` 15/15 en local (Python 3.12, avertissements de ressources traites en erreurs) ; suites voisines (generateur, MCP, securite, CI, hooks) 70 OK, 6 ignores.
+- Limites: versions de protocole acceptees 2025-06-18, 2025-03-26, 2024-11-05 ; non teste contre les vrais serveurs GitHub et Playwright (reseau, jeton) : NON VERIFIE ; champ `env` des entrees stdio non pris en charge (Forge n'en genere pas).
+- Execution IA mesuree (horloge, pas du temps humain): 12 h 01 -> 12:05 (0 h 04). Temps humain reel: non renseigne.

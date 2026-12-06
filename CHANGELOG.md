@@ -5,6 +5,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 ## [Unreleased]
 
 ### Ajoute
+- Client MCP minimal du runner de Code Execution (CE-02, issue #75, templates/mcp/runner/forge_mcp_runner/client.py) : bibliotheque standard seule, transports stdio et HTTP (JSON et SSE, session), decouverte paginee, appels enchaines dans une session, erreurs typees (delai, taille, serveur absent, secret manquant), jetons jamais ecrits ni affiches ; serveur MCP simule pour les tests (tests/fixtures/fake_mcp_server.py). Pas encore branche au generateur (CE-05).
 - Cadrage du Skill de Code Execution pour les outils MCP (CE-01, issue #75, docs/ISSUE75_CODE_EXECUTION_SCOPING.md) : mecanismes natifs de Claude Code et Codex, options, conception proposee, risques et decisions a valider ; aucun code.
 - Livraison de l'extension VS Code testee sur le VSIX installe dans un profil isole (`node vscode/e2e/launch.js --vsix`) ; guide d'installation, de mise a jour, de desinstallation et de depannage dans `vscode/README.md` (LT01-08).
 - Recette de l'extension dans VS Code reel sans dependance npm (VS Code installe, ecran virtuel, profil isole dans le depot) : activation, commandes, vue, moteur, apercu en lecture seule (LT01-07).
