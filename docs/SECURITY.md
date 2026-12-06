@@ -65,6 +65,11 @@ A l'expiration, la CI redevient rouge : verifier l'avis, puis retirer l'exceptio
 - Aucun secret genere : references a des variables d'environnement uniquement ; lecture seule et ensembles d'outils limites pour GitHub ; version epinglee et profil isole pour Playwright.
 - Provenance controlee dans le registre MCP officiel (actif, depot, transport) lors de la verification en ligne ; un ecart bloque la generation.
 
+## Code Execution MCP des projets generes (issue #75)
+Option desactivee par defaut. Le runner `tools/mcp_runner/` d'un projet genere execute le script de l'agent dans un processus enfant ; modele de menace :
+- Protege par le runner (tests `tests/test_mcp_runner_security.py`) : outils limites a `policy.json` et refuses avant toute connexion ; confirmation exacte (`--confirm serveur.outil`, jamais un motif) pour tout outil non annonce en lecture seule ; politique decidee sur les annotations courantes du serveur, jamais sur le cache ; environnement du script reduit (PATH, langue, dossiers temporaires : aucun jeton) ; jetons masques dans la sortie, les erreurs et le journal ; journal sans argument ni resultat ; temps, appels, taille et memoire bornes ; script et processus qu'il lance arretes ensemble (groupe de session POSIX) ; cache et journal ecrits sans suivre de lien symbolique.
+- Non protege par le runner : un script volontairement malveillant tourne avec les droits de l'utilisateur et peut lire des fichiers ou l'environnement d'autres processus (par exemple celui de l'agent), ou ouvrir des connexions. Seul le bac a sable natif de l'agent (Claude Code, Codex) l'en empeche : le skill et docs/MCP.md exigent de l'utiliser. La confirmation `--confirm` n'est pas verifiable techniquement : l'invite de permission de l'agent sur la commande reste le controle. Sous Windows, ni limite memoire ni groupe de processus : NON VERIFIE.
+
 ## Controles de ce depot (T13)
 - Job CI `security`: Gitleaks sur tout l'historique et Bandit (severite >= medium) sur forge/, server.py et generator.py, avec les memes versions epinglees que les projets generes (alignement verifie par tests/test_repo_ci.py).
 - Job CI `generated-projects`: CI generee des profils predefinis executee, puis preuve de detection des controles de securite (tests/smoke_security.py).

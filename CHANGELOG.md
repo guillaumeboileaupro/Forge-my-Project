@@ -35,6 +35,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 - Reprise E14 : cuivre exact du logo en remplissage (texte encre 4.76:1) et cuivres derives de meme teinte pour le texte et les indicateurs, page de composants de reference (rail, navigation, onglets ARIA, poignee, palette de commandes, tiroir, etats) et palette de commandes interactive dans les maquettes.
 
 ### Securite
+- Runner de Code Execution MCP (CE-06, issue #75) : un processus lance en arriere-plan par le script survivait au runner et le bloquait pendant toute sa duree ; le script et ses processus sont desormais arretes ensemble (groupe de session POSIX). Le cache et le journal `.mcp-cache/` ne suivent plus de lien symbolique (ecriture detournee hors du projet). Tests de scripts hostiles `tests/test_mcp_runner_security.py` et modele de menace documente (docs/SECURITY.md, docs/MCP.md genere, skill).
 - Semgrep 1.184.0 avec regles locales versionnees pour Forge et les projets generes (aucune regle telechargee, aucune telemetrie), et passerelle qui refuse un resultat bloquant, un rapport invalide ou une analyse incomplete ou vide (E10).
 - Analyse de l'image conteneur avec Trivy 0.76.2 (empreinte verifiee) des projets Docker des qu'un Dockerfile existe, bloquante en `high`/`critical` (`medium` en hardened), sans ignorer les vulnerabilites non corrigees ; NON VERIFIE sans Dockerfile (E10).
 

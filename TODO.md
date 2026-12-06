@@ -572,8 +572,8 @@ Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_S
 | CE-02 | Adaptateur MCP et serveur simule de test | Claude | CE-01 | 2 j | 0 h 04 (Claude) | DONE |
 | CE-03 | Catalogue local et cache | Claude | CE-02 | 1,5 j | 0 h 02 (Claude) | DONE |
 | CE-04 | Runner : execution, limites, politique, journal | Claude | CE-02 | 3 j | 0 h 03 (Claude) | DONE |
-| CE-05 | Skills des deux agents et integration au generateur | Claude | CE-03, CE-04 | 2 j | 0 h 13 (Claude) | IN PROGRESS |
-| CE-06 | Tests de securite et documentation | - | CE-05 | 2 j | - | TODO |
+| CE-05 | Skills des deux agents et integration au generateur | Claude | CE-03, CE-04 | 2 j | 0 h 13 (Claude) | DONE |
+| CE-06 | Tests de securite et documentation | Claude | CE-05 | 2 j | 0 h 06 (Claude) | IN PROGRESS |
 | CE-07 | Benchmark reproductible | - | CE-05 | 2 j | - | TODO |
 | CE-08 | Revue independante et livraison | - | CE-06, CE-07 | 1 j | - | TODO |
 
@@ -601,3 +601,10 @@ Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_S
 - Tests: `tests.test_engine_code_execution` 8/8 (sans option : sortie identique ; runner genere lance comme le decrit le skill, contre le serveur simule) ; Firefox parcours v2 7/7 dont la nouvelle case ; suite complete locale : 14 echecs et 33 erreurs, identiques a la reference connue (ecriture locale refusee quand le dossier temporaire est dans le depot ; couvert par la CI).
 - Limites: runner verifie sous Python 3.12 seulement ; `Python 3.9+` annonce, NON VERIFIE ; interface precedente (/v1, /legacy) sans la case (option disponible par import de reponses).
 - Execution IA mesuree (horloge, pas du temps humain): 15 h 42 -> 15:55 (0 h 13). Temps humain reel: non renseigne.
+
+### CE-06 - 6 decembre 2026 (Claude Code, branche feat/issue-75-security)
+- Livre: `tests/test_mcp_runner_security.py` (12 tests de scripts hostiles ou maladroits : processus en arriere-plan, canal parent detourne, message ou resultat demesure, arguments invalides, environnement et masquage des jetons, liens symboliques dans le cache, cache falsifie, confirmation exacte, motifs limites a leur serveur).
+- Corrige: un processus lance par le script survivait au runner et le bloquait toute sa duree (120 s mesurees avec l'ancien code pour deux cas de 60 s) ; arret du groupe de session POSIX. Cache et journal ecrits sans suivre de lien symbolique ; dossier de cache en lien refuse. Preuve: les 3 tests concernes echouent sur le code de `main` et passent apres correction.
+- Documente: modele de menace (docs/SECURITY.md, docs/MCP.md genere, skill, cadrage) : le runner borne et filtre mais n'isole pas d'un script malveillant ; le bac a sable natif de l'agent reste la protection.
+- Tests: runner, client, securite et generation 52/52 en local (Python 3.12, avertissements de ressources en erreur).
+- Execution IA mesuree (horloge, pas du temps humain): 16 h 12 -> 16:18 (0 h 06). Temps humain reel: non renseigne.
