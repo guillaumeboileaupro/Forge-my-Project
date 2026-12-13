@@ -394,6 +394,9 @@ button, .topbar .topbar-button { border-radius: 0; }
 #wf-online::before { content: "[ "; }
 .step-actions button::after, #wf-validate::after, #wf-compare::after, #wf-write::after, #wf-archive::after,
 #wf-online::after { content: " ]"; }
+/* Une commande entre crochets ne se coupe jamais ; si la colonne est etroite, le bouton entier passe a la ligne. */
+.step-actions button, #wf-validate, #wf-compare, #wf-write, #wf-archive, #wf-online { white-space: nowrap; }
+.step-actions { flex-wrap: wrap; }
 button.primary { box-shadow: var(--pixel-grid) var(--pixel-grid) 0 var(--brand-ink); }
 :root[data-theme="dark"] button.primary { box-shadow: var(--pixel-grid) var(--pixel-grid) 0 #000; }
 button.primary:active:not(:disabled) { transform: translate(var(--pixel-grid), var(--pixel-grid)); box-shadow: none; }
