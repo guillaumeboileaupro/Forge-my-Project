@@ -397,6 +397,11 @@ button, .topbar .topbar-button { border-radius: 0; }
 /* Une commande entre crochets ne se coupe jamais ; si la colonne est etroite, le bouton entier passe a la ligne. */
 .step-actions button, #wf-validate, #wf-compare, #wf-write, #wf-archive, #wf-online { white-space: nowrap; }
 .step-actions { flex-wrap: wrap; }
+@media (max-width: 767px) {
+  /* Barre collante du telephone : une seule rangee (scroll-padding-bottom la suppose), libelles sur deux lignes. */
+  .step-actions { flex-wrap: nowrap; }
+  .step-actions button { white-space: normal; }
+}
 button.primary { box-shadow: var(--pixel-grid) var(--pixel-grid) 0 var(--brand-ink); }
 :root[data-theme="dark"] button.primary { box-shadow: var(--pixel-grid) var(--pixel-grid) 0 #000; }
 button.primary:active:not(:disabled) { transform: translate(var(--pixel-grid), var(--pixel-grid)); box-shadow: none; }
