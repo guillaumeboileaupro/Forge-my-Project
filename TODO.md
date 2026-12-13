@@ -599,7 +599,7 @@ Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_S
 - Livre: option `code_execution` (spec et reponses : desactivee par defaut, refusee sans serveur MCP) ; regles `option-code-execution` (runner `tools/mcp_runner/`, `servers.json` propre au runner donc aussi pour un projet Codex seul, `policy.json` limitee aux serveurs choisis), `code-execution-claude` et `code-execution-codex` (skill `mcp-code-execution`) ; section « Code Execution » de docs/MCP.md (bac a sable natif, `srt` documente non integre, desactivation) ; exclusion Ruff du runner dans les projets Python. Sources du runner renommees en `.py.tmpl` (le moteur n'accepte que des templates `.tmpl`), rendues octet pour octet. Case a cocher dans l'etape MCP du parcours v2, visible seulement avec un serveur choisi.
 - Corrige au passage: le parcours v2 ne proposait jamais le serveur GitHub (liste de types vide = tout projet) ; la verification statique des API signalait le paquet local du runner comme dependance non declaree.
 - Tests: `tests.test_engine_code_execution` 8/8 (sans option : sortie identique ; runner genere lance comme le decrit le skill, contre le serveur simule) ; Firefox parcours v2 7/7 dont la nouvelle case ; suite complete locale : 14 echecs et 33 erreurs, identiques a la reference connue (ecriture locale refusee quand le dossier temporaire est dans le depot ; couvert par la CI).
-- Limites: runner verifie sous Python 3.12 seulement ; `Python 3.9+` annonce, NON VERIFIE ; interface precedente (/v1, /legacy) sans la case (option disponible par import de reponses).
+- Limites: runner verifie sous Python 3.12 seulement a cette date (3.9, 3.10 et 3.14 verifies le 13/12, voir le suivi plus bas) ; interface precedente (/v1, /legacy) sans la case (option disponible par import de reponses).
 - Execution IA mesuree (horloge, pas du temps humain): 15 h 42 -> 15:55 (0 h 13). Temps humain reel: non renseigne.
 
 ### CE-06 - 6 decembre 2026 (Claude Code, branche feat/issue-75-security)
@@ -625,4 +625,11 @@ Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_S
   - P3 : liste des appels cumulee si un meme runner execute plusieurs scripts.
 - Tests: runner, client, securite, generation 56/56 en local ; benchmark inchange.
 - Reste: revue independante ; decision de cloture de l'issue #75 par le proprietaire.
+
+### Suivi des issues #69 et #75 - 13 decembre 2026 (Claude Code, branche fix/post-75-69-followup)
+- Statuts: PR #82 (auto-revue CE-08) et PR #74 (style terminal, issue #69) fusionnees. Issues #69 et #75 encore ouvertes : cloture a decider par le proprietaire. PR #68 (brouillon de typographie) remplacee par la #74 : fermeture a decider par le proprietaire.
+- Runner MCP: `tests.test_mcp_runner_run`, `_security` et `_client` 48/48 sous Python 3.9.25, 3.10.12 et 3.14.6 (Linux) ; la mention « Python 3.9 ou plus recent » est verifiee. Windows et macOS : NON VERIFIE.
+- Recette Firefox locale: le test telephone echouait car Firefox 162 exige `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1` en plus de `--allow-system-access` ; variable posee pour cette seule session. 30 captures regenerees, capture telephone de l'issue #69 mise a jour.
+- Budgets de performance: deux actions sur grand fichier depassent 100 ms en local (108 et 141 ms, machine chargee) ; en CI 19 et 22 ms, sans regression due a la PR #74.
+- Execution IA mesuree (horloge, pas du temps humain): 14 h 57 -> 15:03 (0 h 06). Temps humain reel: non renseigne.
 - Execution IA mesuree (horloge, pas du temps humain): 18 h 01 -> 18:05 (0 h 04). Temps humain reel: non renseigne.

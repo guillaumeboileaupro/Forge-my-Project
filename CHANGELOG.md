@@ -42,6 +42,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 - Analyse de l'image conteneur avec Trivy 0.76.2 (empreinte verifiee) des projets Docker des qu'un Dockerfile existe, bloquante en `high`/`critical` (`medium` en hardened), sans ignorer les vulnerabilites non corrigees ; NON VERIFIE sans Dockerfile (E10).
 
 ### Corrige
+- Recette Firefox au format telephone : compatible avec les versions de Firefox qui exigent `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1` (variable limitee a cette session de test).
 - Parcours v2 : le serveur MCP GitHub, pertinent pour tout type de projet (liste de types vide), n'etait jamais propose ; il l'est comme dans l'interface precedente.
 - Verification statique des API : un module Python genere a cote du script qui l'importe (runner MCP) est reconnu comme module du projet au lieu d'etre signale comme dependance non declaree.
 - Extension VS Code : un arret ou un changement de workspace pendant le demarrage du moteur ne peut plus laisser l'ancien workspace comme destination d'ecriture ; la destination vient toujours du moteur effectivement utilise (LT01-08).
