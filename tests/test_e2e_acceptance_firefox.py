@@ -403,6 +403,8 @@ class FirefoxPhoneDarkTests(Common, unittest.TestCase):
     tearDownClass = classmethod(base.FirefoxFormTests.tearDownClass.__func__)
     # Acces au chrome (zoom) accorde a geckodriver lui-meme : refuse via les capacites depuis geckodriver 0.37.
     GECKODRIVER_ARGS = ("--allow-system-access",)
+    # Meme acces, exige en plus par Firefox lui-meme dans les versions recentes (constate avec Firefox 162).
+    GECKODRIVER_ENV = {"MOZ_REMOTE_ALLOW_SYSTEM_ACCESS": "1"}
 
     @classmethod
     def setUpClass(cls):

@@ -55,6 +55,8 @@ FORGE_E2E=1 FORGE_E2E_SCREENSHOTS=$PWD/.tmp-shots/e18 python3 -m unittest \
 
 Approuvées par le propriétaire le 28/11/2026, sans défaut signalé. Toute modification visuelle ultérieure de la v2 avant la bascule demande de nouvelles captures.
 
+Style terminal (issue #69) : PR #74 fusionnée à la demande du propriétaire le 13/12/2026, captures de bureau à jour. La capture téléphone a été régénérée après cette fusion (voir `docs/design-system/prototypes/ISSUE-69.md`).
+
 ## Checklist lecteur d'écran (Orca, Firefox)
 
 Orca est installé sur le poste du propriétaire ; aucun lecteur d'écran n'est disponible en CI. Le pré-audit automatique vérifie déjà, dans sept états du parcours (questionnaire, plan, atelier avec recherche, profils et protection ouverts, validation et comparaison, palette, skills), que chaque contrôle visible a un nom accessible et qu'aucune référence ARIA n'est cassée ; la checklist vérifie ce qu'il ne voit pas (annonces, ordre, comportement). Lancer `python3 server.py`, ouvrir `/v2/parcours` dans Firefox, activer Orca (`Super+Alt+S`) et cocher chaque point. Un point en échec est noté avec l'annonce entendue.

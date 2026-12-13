@@ -61,7 +61,8 @@ class FirefoxFormTests(unittest.TestCase):
         # Arguments supplementaires (ex. --allow-system-access pour la session telephone E18a) : aucun par defaut.
         cls.driver = subprocess.Popen(["geckodriver", "--port", str(port), "--profile-root", cls.tmp,
                                        *getattr(cls, "GECKODRIVER_ARGS", ())], stdout=subprocess.DEVNULL,
-                                      stderr=subprocess.DEVNULL, env=dict(os.environ, TMPDIR=cls.tmp))
+                                      stderr=subprocess.DEVNULL,
+                                      env=dict(os.environ, TMPDIR=cls.tmp, **getattr(cls, "GECKODRIVER_ENV", {})))
         for _ in range(100):
             try:
                 cls.call("GET", "/status")

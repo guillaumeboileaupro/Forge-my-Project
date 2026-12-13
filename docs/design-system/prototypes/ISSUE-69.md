@@ -61,4 +61,4 @@ Les captures « après » montrent l'esthétique livrée. Régénérer les 30 ca
 Mise à jour du 13/12/2026, après intégration de `main` (issue #75) :
 - **Boutons** : les commandes entre crochets ne se coupent plus. Sur une colonne étroite, ce sont les boutons entiers qui passent à la ligne ; au format téléphone, les libellés gardent leur retour à la ligne, sur une seule rangée collante.
 - **Captures de bureau** : les 3 captures « après » sont régénérées avec Firefox 162. Elles montrent aussi l'étape « Serveurs MCP », désormais proposée (serveur GitHub pertinent pour tout projet) ; les barres de défilement suivent le rendu de Firefox 162.
-- **Capture téléphone** : celle du 02/12 est conservée. Le zoom du test téléphone échoue avec le Firefox 162 local, alors que la CI passe : NON RÉGÉNÉRÉE.
+- **Capture téléphone** : régénérée ensuite, le même jour. Le test échouait en local parce que Firefox 162 exige la variable `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1` pour l'accès système déjà demandé à geckodriver ; elle est désormais posée pour cette seule session de test.
