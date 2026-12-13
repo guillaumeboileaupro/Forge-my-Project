@@ -40,6 +40,10 @@ branch = true
 [tool.ruff]
 line-length = 100
 target-version = "{{ python.target }}"
+{{#if has.code_execution}}
+# Runner de Code Execution MCP fourni et teste par Forge-my-Project (docs/MCP.md).
+extend-exclude = ["tools/mcp_runner"]
+{{/if}}
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S"]

@@ -31,6 +31,14 @@ def shared_config(servers):
     return json.dumps(document, indent=2, ensure_ascii=True)
 
 
+def runner_policy(servers):
+    """Politique initiale du runner de Code Execution (issue #75) : serveurs choisis uniquement.
+
+    Les outils non annonces en lecture seule exigent en plus une confirmation explicite (`--confirm`).
+    """
+    return json.dumps({"allow": ["%s.*" % s.id for s in servers], "sensitive": []}, indent=2, ensure_ascii=True)
+
+
 def _toml(value):
     # Les valeurs du catalogue sont ASCII et validees : une chaine JSON est une chaine TOML valide.
     if isinstance(value, list):
@@ -91,4 +99,6 @@ def mcp_context(plan, verification=None):
         "has_claude": "claude" in agents,
         "has_copilot": "copilot" in agents,
         "has_codex": "codex" in agents,
+        "code_execution": bool(plan.spec.options.get("code_execution")),
+        "runner_policy": runner_policy(servers),
     }

@@ -561,3 +561,68 @@ Activation decidee par le proprietaire le 29/11/2026, avant la stabilisation de 
 - Livre: cadrage (objectif, perimetre, 6 cas d'usage, faits etablis dans le depot, 3 options d'architecture, recommandation C : serveur local en processus enfant et extension mandataire, conception, 7 risques, 6 decisions a valider, cahier de tests, estimation conservee).
 - Constat cle: l'interface web ne peut pas etre affichee dans une Webview (X-Frame-Options DENY, frame-ancestors 'none', controle d'origine) et ces protections ne doivent pas etre relachees ; la CLI `python -m forge` ne couvre que l'apercu.
 - Execution IA mesuree (horloge, pas du temps humain): 09 h 43 -> 09:46 (0 h 03). Temps humain reel: non renseigne.
+
+## Issue #75 - Skill de Code Execution pour les outils MCP (ouverte le 03/12/2026)
+
+Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_SCOPING.md). Decisions de sa section 7 prises le 06/12/2026 : option B, desactivee par defaut, client MCP minimal en bibliotheque standard, benchmark hors ligne, srt documente. Estimations non mesurees ; les durees d'execution IA ne sont jamais du temps humain.
+
+| ID | Tache | Agent | Depend de | Estimation | Temps IA | Statut |
+|---|---|---|---|---|---|---|
+| CE-01 | Cadrage : mecanismes natifs Claude Code et Codex, options, risques, decisions | Claude | - | 1 j | 0 h 05 (Claude) | DONE |
+| CE-02 | Adaptateur MCP et serveur simule de test | Claude | CE-01 | 2 j | 0 h 04 (Claude) | DONE |
+| CE-03 | Catalogue local et cache | Claude | CE-02 | 1,5 j | 0 h 02 (Claude) | DONE |
+| CE-04 | Runner : execution, limites, politique, journal | Claude | CE-02 | 3 j | 0 h 03 (Claude) | DONE |
+| CE-05 | Skills des deux agents et integration au generateur | Claude | CE-03, CE-04 | 2 j | 0 h 13 (Claude) | DONE |
+| CE-06 | Tests de securite et documentation | Claude | CE-05 | 2 j | 0 h 06 (Claude) | DONE |
+| CE-07 | Benchmark reproductible | Claude | CE-05 | 2 j | 0 h 05 (Claude) | DONE |
+| CE-08 | Revue independante et livraison | Claude (auto-revue) | CE-06, CE-07 | 1 j | 0 h 04 (Claude) | IN PROGRESS |
+
+### CE-01 - 6 decembre 2026 (Claude Code, branche docs/issue-75-code-execution-scoping)
+- Livre: cadrage. Constat principal : le chargement differe des schemas MCP existe deja nativement dans Claude Code (tool search, actif par defaut) ; non verifie pour Codex. La valeur propre de l'issue est le runner (enchainer des appels, resultat filtre et borne). Recommandation : option B, Skill + runner Python, isolation par le bac a sable natif de l'agent plus limites du runner.
+- Execution IA mesuree (horloge, pas du temps humain): 10 h 21 -> 10:26 (0 h 05). Temps humain reel: non renseigne.
+- Decisions 1 a 5 prises par le proprietaire le 06/12/2026 (options recommandees).
+
+### CE-02 - 6 decembre 2026 (Claude Code, branche feat/issue-75-mcp-adapter)
+- Livre: client MCP minimal (`templates/mcp/runner/forge_mcp_runner/client.py`, bibliotheque standard) : stdio et HTTP (JSON, SSE, `Mcp-Session-Id`, `MCP-Protocol-Version`), `list_tools` pagine, `call_tool`, erreurs typees (`timeout`, `too_large`, `server_unavailable`, `server_error`, `missing_secret`, `invalid_config`, `invalid_argument`, `protocol`), jetons masques ; HTTP en clair refuse hors boucle locale. Serveur simule `tests/fixtures/fake_mcp_server.py`.
+- Tests: `tests.test_mcp_runner_client` 15/15 en local (Python 3.12, avertissements de ressources traites en erreurs) ; suites voisines (generateur, MCP, securite, CI, hooks) 70 OK, 6 ignores.
+- Limites: versions de protocole acceptees 2025-06-18, 2025-03-26, 2024-11-05 ; non teste contre les vrais serveurs GitHub et Playwright (reseau, jeton) : NON VERIFIE ; champ `env` des entrees stdio non pris en charge (Forge n'en genere pas).
+- Execution IA mesuree (horloge, pas du temps humain): 12 h 01 -> 12:05 (0 h 04). Temps humain reel: non renseigne.
+
+### CE-03 et CE-04 - 6 decembre 2026 (Claude Code, branche feat/issue-75-catalog-runner)
+- Livre (`templates/mcp/runner/`) : `catalog.py` (recherche par mots-cles, schema a la demande, cache `.mcp-cache/catalog.json` invalide par configuration, age ou empreinte observee ; dossier de cache auto-ignore par Git), `policy.py`, `runner.py` et `child.py` (script de l'agent dans un processus enfant `python -I` sans variable secrete, appels relayes et controles par le parent), `cli.py` et `mcp_run.py` (`search`, `describe`, `run`, sortie JSON).
+- Securite : sans `policy.json` tout est refuse ; outil hors liste refuse avant toute connexion ; confirmation exacte `--confirm serveur.outil` pour tout outil non annonce en lecture seule (defaut du protocole MCP) ou liste sensible ; politique evaluee sur les annotations courantes, jamais sur le cache ; secrets masques dans la sortie ; journal sans argument ni resultat. Pas d'`exec` direct (`runpy`), aucune exception Semgrep.
+- Tests: `tests.test_mcp_runner_run` 17/17 et `tests.test_mcp_runner_client` 15/15 en local (Python 3.12, avertissements de ressources en erreur) ; suites voisines 61 OK, 6 ignores. Syntaxe verifiee aussi sous Python 3.7.
+- Limites: confirmation donnee par l'utilisateur non verifiable techniquement (l'invite de permission native de l'agent sur la commande reste le controle) ; limite memoire POSIX seulement ; sous Windows, temps, appels et taille seulement : NON VERIFIE.
+- Execution IA mesuree (horloge, pas du temps humain): 12 h 52 -> 12:57 (0 h 05). Temps humain reel: non renseigne.
+
+### CE-05 - 6 decembre 2026 (Claude Code, branche feat/issue-75-generator-skills)
+- Livre: option `code_execution` (spec et reponses : desactivee par defaut, refusee sans serveur MCP) ; regles `option-code-execution` (runner `tools/mcp_runner/`, `servers.json` propre au runner donc aussi pour un projet Codex seul, `policy.json` limitee aux serveurs choisis), `code-execution-claude` et `code-execution-codex` (skill `mcp-code-execution`) ; section « Code Execution » de docs/MCP.md (bac a sable natif, `srt` documente non integre, desactivation) ; exclusion Ruff du runner dans les projets Python. Sources du runner renommees en `.py.tmpl` (le moteur n'accepte que des templates `.tmpl`), rendues octet pour octet. Case a cocher dans l'etape MCP du parcours v2, visible seulement avec un serveur choisi.
+- Corrige au passage: le parcours v2 ne proposait jamais le serveur GitHub (liste de types vide = tout projet) ; la verification statique des API signalait le paquet local du runner comme dependance non declaree.
+- Tests: `tests.test_engine_code_execution` 8/8 (sans option : sortie identique ; runner genere lance comme le decrit le skill, contre le serveur simule) ; Firefox parcours v2 7/7 dont la nouvelle case ; suite complete locale : 14 echecs et 33 erreurs, identiques a la reference connue (ecriture locale refusee quand le dossier temporaire est dans le depot ; couvert par la CI).
+- Limites: runner verifie sous Python 3.12 seulement ; `Python 3.9+` annonce, NON VERIFIE ; interface precedente (/v1, /legacy) sans la case (option disponible par import de reponses).
+- Execution IA mesuree (horloge, pas du temps humain): 15 h 42 -> 15:55 (0 h 13). Temps humain reel: non renseigne.
+
+### CE-06 - 6 decembre 2026 (Claude Code, branche feat/issue-75-security)
+- Livre: `tests/test_mcp_runner_security.py` (12 tests de scripts hostiles ou maladroits : processus en arriere-plan, canal parent detourne, message ou resultat demesure, arguments invalides, environnement et masquage des jetons, liens symboliques dans le cache, cache falsifie, confirmation exacte, motifs limites a leur serveur).
+- Corrige: un processus lance par le script survivait au runner et le bloquait toute sa duree (120 s mesurees avec l'ancien code pour deux cas de 60 s) ; arret du groupe de session POSIX. Cache et journal ecrits sans suivre de lien symbolique ; dossier de cache en lien refuse. Preuve: les 3 tests concernes echouent sur le code de `main` et passent apres correction.
+- Documente: modele de menace (docs/SECURITY.md, docs/MCP.md genere, skill, cadrage) : le runner borne et filtre mais n'isole pas d'un script malveillant ; le bac a sable natif de l'agent reste la protection.
+- Tests: runner, client, securite et generation 52/52 en local (Python 3.12, avertissements de ressources en erreur).
+- Execution IA mesuree (horloge, pas du temps humain): 16 h 12 -> 16:18 (0 h 06). Temps humain reel: non renseigne.
+
+### CE-07 - 6 decembre 2026 (Claude Code, branche feat/issue-75-benchmark)
+- Livre: `scripts/benchmark_code_execution.py` (hors ligne, sans cle d'API), `tests/test_code_execution_benchmark.py`, `docs/CODE_EXECUTION_BENCHMARK.md` ; serveur simule enrichi d'outils synthetiques (`--extra N`).
+- Resultats (machine locale, 5 repetitions, 65 outils) : contexte de 237 874 a 627 octets (S1, gros resultat) et de 35 750 a 1 216 (S2, enchainement de 7 appels) face au chargement differe seul ; appel unique court : runner moins bon (482 contre 276 octets). Latence ajoutee : 0,1 a 0,2 s a cache chaud, environ 0,3 s de plus a froid. Jetons estimes (octets / 4), non comptes.
+- Limites: serveur simule (tailles des vrais serveurs NON VERIFIE) ; tours de modele economises non mesures.
+- Execution IA mesuree (horloge, pas du temps humain): 16 h 55 -> 17:00 (0 h 05). Temps humain reel: non renseigne.
+
+### CE-08 - 6 decembre 2026 (Claude Code, branche fix/issue-75-self-review)
+- Nature: AUTO-REVUE par l'auteur du code (Claude), pas une revue independante. La revue independante (Codex ou proprietaire) reste a faire avant de clore l'issue #75.
+- Constats corriges (5), chacun avec un test qui echoue sur le code de `main` :
+  - P1 : le client HTTP suivait une redirection 302 (POST devenu GET) en renvoyant le jeton `Authorization` a la cible ; redirections refusees.
+  - P1 : HTTP clair accepte pour `http://localhost.evil...` ou `http://127.0.0.1.evil...` (test de prefixe) ; nom d'hote exact verifie.
+  - P2 : un processus lance par le script dans sa propre session heritait du canal du protocole (blocage du runner, lecture des reponses) ; canal sur descripteurs non heritables, 0 et 1 rediriges.
+  - P2 : un message JSON non objet du script faisait planter le runner (exception non geree) ; erreur `protocol`.
+  - P3 : liste des appels cumulee si un meme runner execute plusieurs scripts.
+- Tests: runner, client, securite, generation 56/56 en local ; benchmark inchange.
+- Reste: revue independante ; decision de cloture de l'issue #75 par le proprietaire.
+- Execution IA mesuree (horloge, pas du temps humain): 18 h 01 -> 18:05 (0 h 04). Temps humain reel: non renseigne.

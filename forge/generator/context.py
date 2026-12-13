@@ -115,7 +115,7 @@ def build_context(plan, verification=None):
         "agent_names": ", ".join(a["name"] for a in agents),
         "agent_hooks": [dict(AGENT_HOOKS[a["id"]], name=a["name"]) for a in agents],
         "has": dict({a: a in spec.agents for a in AGENTS},
-                    mcp=spec.options["mcp"], docker="docker" in plan.resolution.ids(),
+                    mcp=spec.options["mcp"], code_execution=spec.options["code_execution"], docker="docker" in plan.resolution.ids(),
                     hardened=spec.security == "hardened", dependencies=bool(dependencies)),
         "technologies": technologies,
         "dependencies": dependencies,

@@ -160,6 +160,9 @@ def static_check(contract, plan, files, declared=None):
             return Check("api", subject, Status.PASS, "Bibliotheque standard Python", contract.source)
         if root == plan.spec.package_name:
             return Check("api", subject, Status.PASS, "Paquet du projet (src/%s)" % root, contract.source)
+        local = _python_local(contract, root, files)
+        if local:
+            return Check("api", subject, Status.PASS, "Module du projet : %s" % local, contract.source)
         if not contract.source.startswith("catalogue:") and not _python_distribution(plan, root, pypi):
             return Check("api", subject, Status.FAIL, "Module %s importe mais non declare dans pyproject.toml" % root,
                          contract.source)
@@ -179,6 +182,15 @@ def static_check(contract, plan, files, declared=None):
         return Check("api", subject, Status.FAIL, "Paquet %s importe mais non declare dans package.json"
                      % npm_package_name(spec), contract.source)
     return None
+
+
+def _python_local(contract, root, files):
+    """Module genere a cote du script qui l'importe (dossier du script en tete de sys.path)."""
+    if contract.source.startswith("catalogue:"):
+        return None
+    base = posixpath.dirname(contract.source.split(":")[0])
+    candidates = (posixpath.join(base, root, "__init__.py"), posixpath.join(base, root + ".py"))
+    return next((c for c in candidates if c in files), None)
 
 
 def _python_distribution(plan, module, declared):

@@ -127,6 +127,13 @@ class StaticTests(unittest.TestCase):
         python_files = dict(run(profile("python-api-fastapi")).files, **{"src/extra.py": "import requests\n"})
         failed = [c for c in api.static_checks(python_plan, python_files) if c.status is Status.FAIL]
         self.assertEqual([c.subject for c in failed], ["python:requests"])
+        # Module genere a cote du script qui l'importe (runner MCP, issue #75) : local, PASS ; ailleurs : FAIL.
+        local = dict(python_files, **{"tools/run.py": "from helper.cli import main\n",
+                                      "tools/helper/__init__.py": "", "src/other.py": "import helper\n"})
+        by_source = {c.evidence: c for c in api.static_checks(python_plan, local) if "helper" in c.subject}
+        self.assertEqual(by_source["tools/run.py:1"].status, Status.PASS)
+        self.assertEqual(by_source["tools/run.py:1"].message, "Module du projet : tools/helper/__init__.py")
+        self.assertEqual(by_source["src/other.py:1"].status, Status.FAIL)
 
     def test_undeclared_import_blocks_generation_diagnostics(self):
         result = run(profile("python-api-fastapi"))
