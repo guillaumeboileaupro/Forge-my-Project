@@ -30,7 +30,7 @@
   --status-fail-bg: #f9dfe1;
   --status-info: #315f85;
   --status-info-bg: #deebf5;
-  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: var(--font-mono); /* esthetique terminal (issue #69) : monospace partout, police du systeme */
   --font-mono: "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -44,8 +44,9 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
+  --radius-sm: 0; /* angles droits (issue #69) */
+  --radius-md: 0;
+  --pixel-grid: 4px; /* pas des ornements « pixel » : ombre du bouton principal (issue #69) */
   --border-width: 1px;
   --control-height: 2.75rem;
   --rail-width: 3.5rem;

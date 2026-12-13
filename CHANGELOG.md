@@ -52,6 +52,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 - Parcours v2 : logo invisible (image bloquee par la CSP, desormais en SVG inline), contraste du sous-titre en theme sombre, barres de defilement claires en theme sombre, champ focalise masque par la barre d'actions collante a 360 px, cibles de 32 px relevees a 36/44 px, et editeur sous le budget de 100 ms sur un fichier de 2 000 lignes (rendu des seules lignes visibles, remplacement en une copie) (E18a).
 
 ### Modifie
+- Parcours v2 : esthetique terminal sobre avec une touche retro 8 bits (police monospace du systeme, angles droits, invite `$` et curseur, titres en onglet ASCII, boutons en commande, statuts en lignes de journal, arborescence facon `tree`) ; couleurs, contenu, moteur et interactions inchanges, animations coupees si moins de mouvement est demande (issue #69).
 - Bascule de l'interface (MAJEUR, v2.0.0) : `/` sert le nouveau parcours (coque, atelier, parite complete) ; l'interface precedente reste disponible sur `/v1` pendant la transition et `/v2/parcours` reste un alias. Migration : remplacer les favoris de `/` par `/v1` pour conserver l'ancienne interface ; le brouillon, les profils, l'export JSON et l'API locale sont inchanges (E18).
 
 ## [1.1.0] - 2026-11-19

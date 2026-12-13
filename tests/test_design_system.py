@@ -118,7 +118,8 @@ class DesignSystemTests(unittest.TestCase):
 
     def test_no_remote_assets_or_forbidden_ai_motifs(self):
         visual_files = [DESIGN / "tokens.css", DESIGN / "components.css",
-                        *sorted((DESIGN / "mockups").glob("*.*")), *sorted((DESIGN / "prototypes").glob("*.css"))]
+                        *sorted((DESIGN / "mockups").glob("*.*")), *sorted((DESIGN / "prototypes").glob("*.css")),
+                        ROOT / "ui" / "v2" / "journey.css", ROOT / "ui" / "v2" / "shell.css"]
         sources = "\n".join(path.read_text(encoding="utf-8") for path in visual_files)
         self.assertNotRegex(sources, r'https?://')
         self.assertNotRegex(sources.lower(), self.FORBIDDEN_MOTIFS)
@@ -130,6 +131,39 @@ class DesignSystemTests(unittest.TestCase):
         for refused in ("icon-brain", "un cerveau", "effet néon", "neon glow", "sparkles"):
             self.assertRegex(refused.lower(), self.FORBIDDEN_MOTIFS)
 
+
+
+class TerminalLookTests(unittest.TestCase):
+    """Issue #69 : esthetique terminal integree au parcours v2 (validee par le proprietaire le 02/12/2026)."""
+
+    def setUp(self):
+        self.tokens = (DESIGN / "tokens.css").read_text(encoding="utf-8")
+        self.journey = (ROOT / "ui" / "v2" / "journey.css").read_text(encoding="utf-8")
+        self.shell = (ROOT / "ui" / "v2" / "shell.css").read_text(encoding="utf-8")
+
+    def test_tokens_give_monospace_everywhere_and_square_corners(self):
+        self.assertRegex(self.tokens, r"--font-ui:\s*var\(--font-mono\);")
+        self.assertRegex(self.tokens, r"--radius-sm:\s*0;")
+        self.assertRegex(self.tokens, r"--radius-md:\s*0;")
+        self.assertRegex(self.tokens, r"--pixel-grid:\s*4px;")
+
+    def test_system_font_only_no_embedded_or_remote_font(self):
+        for source in (self.tokens, self.journey, self.shell):
+            self.assertNotIn("@font-face", source)
+            self.assertNotRegex(source, r"url\(")
+
+    def test_terminal_ornaments_are_present(self):
+        self.assertIn('.topbar h1::before { content: "$ ";', self.shell)
+        self.assertIn('content: "┌─[ "', self.journey)
+        self.assertIn('content: "[ OK ] "', self.journey)
+        self.assertIn('content: "├─ "', self.journey)
+
+    def test_motion_is_cut_when_the_user_prefers_less(self):
+        self.assertIn("animation: terminal-blink", self.shell)
+        reduced = self.shell[self.shell.rindex("@media (prefers-reduced-motion: reduce)"):]
+        self.assertRegex(reduced, r"\.topbar h1::after\s*\{\s*animation:\s*none;")
+        reduced = self.journey[self.journey.rindex("@media (prefers-reduced-motion: reduce)"):]
+        self.assertRegex(reduced, r"button\.primary:active:not\(:disabled\)\s*\{\s*transform:\s*none;")
 
 
 class DesignSystemCompletionTests(unittest.TestCase):
