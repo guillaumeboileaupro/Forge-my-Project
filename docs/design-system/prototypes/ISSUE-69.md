@@ -57,3 +57,8 @@ Prototype (PR #71) : la recette E18a complète rejouée avec la couche appliqué
 | Téléphone 360 px, sombre | `captures/avant-360-dark-questionnaire.png` | `captures/apres-360-dark-questionnaire.png` |
 
 Les captures « après » montrent l'esthétique livrée. Régénérer les 30 captures de la page : `FORGE_E2E=1 FORGE_E2E_SCREENSHOTS=$PWD/.tmp-shots/int69 python3 -m unittest tests.test_e2e_acceptance_firefox`.
+
+Mise à jour du 13/12/2026, après intégration de `main` (issue #75) :
+- **Boutons** : les commandes entre crochets ne se coupent plus. Sur une colonne étroite, ce sont les boutons entiers qui passent à la ligne ; au format téléphone, les libellés gardent leur retour à la ligne, sur une seule rangée collante.
+- **Captures de bureau** : les 3 captures « après » sont régénérées avec Firefox 162. Elles montrent aussi l'étape « Serveurs MCP », désormais proposée (serveur GitHub pertinent pour tout projet) ; les barres de défilement suivent le rendu de Firefox 162.
+- **Capture téléphone** : celle du 02/12 est conservée. Le zoom du test téléphone échoue avec le Firefox 162 local, alors que la CI passe : NON RÉGÉNÉRÉE.
