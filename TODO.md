@@ -647,3 +647,16 @@ Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_S
 - Tests locaux: recette Orca 3/3 ; suites Firefox v2 (parcours, parite, editeur, a11y, coque, atelier, vue VS Code, recette) 64/67, les 3 echecs etant les ecritures refusees dans le depot (connus, verifies par la CI).
 - Execution IA mesuree (horloge, pas du temps humain): 09 h 55 -> 11:21 (1 h 26). Temps humain reel: non renseigne.
 
+### Release v2.0.0 - 18 decembre 2026 (Claude Code, demande du proprietaire)
+- Publication: tag annote `v2.0.0` sur `d41d269` (fusion de la PR #85), release GitHub avec la section [2.0.0] du changelog et le VSIX `forge-my-project-2.0.0.vsix` (sha256 f9dd9d2b0bce7d2cbc0a876037452f10e1a010e498038fc1e11af7759001b2e5, construit depuis ce commit dans un clone propre).
+- Conditions de docs/MAINTENANCE.md section 6:
+  1. criteres du jalon v2.0.0 faits, avec leurs PR (docs/RELEASES.md) ;
+  2. 4 jobs CI verts sur `d41d269` (`python`, `CI generee des profils predefinis`, `Securite du depot (secrets, SAST)`, `Attribution Git (aucun agent IA auteur, committer ou co-auteur)`) ;
+  3. `python3 tests/smoke_generated.py --verify` reussi le jour meme, dans le job `CI generee des profils predefinis` de ce commit ;
+  4. `python3 scripts/attribution_guard.py audit` : aucune attribution interdite ;
+  5. aucune issue ouverte (donc aucune P0 ou P1) ;
+  6. section `[2.0.0] - 2026-12-18` datee, avec ses limites connues ;
+  7. clone propre : `installer.sh` puis `start.sh --no-browser` (Python 3.12) ; `/api/version` renvoie le contrat 1, `/` sert la v2 et `/v1` repond 200.
+- Extension: VSIX 2.0.0 installe dans VS Code 1.146 reel (profil isole) : 8/8. Installation dans le VS Code du proprietaire : a faire par lui (hors depot).
+- Duree horloge 11 h 21 -> 15:15, attentes de reponse du proprietaire comprises (execution IA seule non mesuree separement, pas du temps humain). Temps humain reel: non renseigne.
+
