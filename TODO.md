@@ -633,3 +633,9 @@ Cadrage : [docs/ISSUE75_CODE_EXECUTION_SCOPING.md](docs/ISSUE75_CODE_EXECUTION_S
 - Budgets de performance: deux actions sur grand fichier depassent 100 ms en local (108 et 141 ms, machine chargee) ; en CI 19 et 22 ms, sans regression due a la PR #74.
 - Execution IA mesuree (horloge, pas du temps humain): 14 h 57 -> 15:03 (0 h 06). Temps humain reel: non renseigne.
 - Execution IA mesuree (horloge, pas du temps humain): 18 h 01 -> 18:05 (0 h 04). Temps humain reel: non renseigne.
+
+### Exception picomatch expiree - 18 decembre 2026 (Claude Code, branche fix/picomatch-exception-expired)
+- Constat: l'exception GHSA-fc5q-39xc-vjpf a expire le 2026-12-17 ; `tests.test_npm_audit_gate` echouait et la CI de main serait devenue rouge.
+- Verification: avis retire par GitHub le 2026-11-18 ; l'API npm `security/advisories/bulk` (picomatch 2.3.1 a 4.0.7) ne le liste plus, seuls GHSA-3v7f-55p6-f55p et GHSA-c2c7-rcm5-vvqj (corriges en 4.0.4) restent. `npm audit` sur un projet genere : NON VERIFIE localement (npm 10.8.2 n'a pas pu produire le lockfile) ; la CI des profils generes le prouvera.
+- Correction: exception retiree de `catalogs/security/tools.json`, aucune nouvelle exception ; tests de la passerelle sur une exception de test datee depuis le jour courant ; docs/SECURITY.md, docs/RELEASES.md, CHANGELOG mis a jour.
+- Execution IA mesuree (horloge, pas du temps humain): debut non mesure -> 09:39. Temps humain reel: non renseigne.

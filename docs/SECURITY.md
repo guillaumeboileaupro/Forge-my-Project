@@ -25,7 +25,9 @@ Source unique : `catalogs/security/tools.json`, cle `npm_audit_exceptions`. Chaq
 
 | Avis | Paquet | Ajout | Expiration | Justification |
 | --- | --- | --- | --- | --- |
-| GHSA-fc5q-39xc-vjpf (ReDoS, high) | picomatch <= 4.0.7 | 2026-11-17 | 2026-12-17 | aucune version corrigee publiee (4.0.7 est la derniere) ; dependance de developpement transitive (eslint, vite, vitest) des profils TypeScript ; a retirer des qu'une version corrigee existe |
+| aucune | - | - | - | - |
+
+Historique : GHSA-fc5q-39xc-vjpf (picomatch <= 4.0.7, ReDoS high, ajoutee le 2026-11-17) a expire le 2026-12-17 et a ete retiree le 2026-12-18. GitHub a retire l'avis le 2026-11-18 (« Withdrawn Advisory ») et la base d'avis npm ne le liste plus pour aucune version de picomatch (verifie le 2026-12-18 par l'API `security/advisories/bulk`) ; les avis restants (GHSA-3v7f-55p6-f55p, GHSA-c2c7-rcm5-vvqj) sont corriges depuis picomatch 4.0.4.
 
 A l'expiration, la CI redevient rouge : verifier l'avis, puis retirer l'exception (version corrigee disponible) ou la renouveler par une PR justifiee.
 
@@ -33,7 +35,7 @@ A l'expiration, la CI redevient rouge : verifier l'avis, puis retirer l'exceptio
 - Un controle impossible a etablir reste NON VERIFIE. Une confirmation ne le transforme jamais en PASS, ni dans l'interface ni dans le journal.
 - Au niveau hardened, les controles de securite (vulnerabilites, outils de securite, actions epinglees, serveurs MCP) doivent reussir. NON VERIFIE ou verification en ligne absente bloquent l'archive et l'ecriture.
 - La confirmation est verifiee par le serveur, jamais par le seul navigateur. Elle est liee a la configuration et aux controles exacts, et elle est perimee au redemarrage ou a tout changement.
-- Seuils inchanges : npm audit `high` ou `moderate`, Bandit `medium` ou `low`. L'exception datee GHSA-fc5q-39xc-vjpf (picomatch, 2026-12-17) n'est ni elargie ni confirmable autrement.
+- Seuils inchanges : npm audit `high` ou `moderate`, Bandit `medium` ou `low`. Une exception datee d'audit npm n'est ni elargie ni confirmable autrement (registre vide depuis le 2026-12-18).
 
 ## Verification statique des API (E11)
 - Les archives npm et les roues PyPI sont telechargees seulement si une verification en ligne est demandee, depuis des hotes en liste fermee (`registry.npmjs.org`, `pypi.org`, `files.pythonhosted.org`), avec une limite de 20 Mo.
@@ -85,7 +87,7 @@ Option desactivee par defaut. Le runner `tools/mcp_runner/` d'un projet genere e
   - La passerelle `scripts/security/image_scan_gate.py` bloque toute vulnerabilite `high` ou `critical` en `strict`, et des `medium` en `hardened`, corrigee ou non (pas d'`--ignore-unfixed`).
   - Un rapport illisible, vide ou d'un autre format est refuse ; un scanner indisponible (telechargement ou empreinte en echec) fait echouer l'etape.
   - Sans Dockerfile : avertissement CI et ligne SECURITY.md `NON VERIFIE`, jamais PASS ; le diagnostic `security-image-unverified` reste a confirmer (E06).
-- Seuils existants inchanges : npm audit `high` ou `moderate`, Bandit `medium` ou `low`. L'exception picomatch (GHSA-fc5q-39xc-vjpf, 2026-12-17) n'est pas elargie. Le catalogue refuse tout assouplissement des seuils Semgrep et image.
+- Seuils existants inchanges : npm audit `high` ou `moderate`, Bandit `medium` ou `low`. Aucune exception d'audit npm n'est elargie (l'exception picomatch GHSA-fc5q-39xc-vjpf, expiree le 2026-12-17, a ete retiree). Le catalogue refuse tout assouplissement des seuils Semgrep et image.
 - La verification en ligne controle Semgrep (PyPI et OSV) et, pour les projets Docker, l'archive Trivy (release et empreinte).
 
 
