@@ -155,7 +155,7 @@
     const next = el('button', {type: 'button', class: 'editor-next', 'aria-label': 'Occurrence suivante', text: '↓'});
     const replaceOne = el('button', {type: 'button', class: 'editor-replace', text: 'Remplacer'});
     const replaceAll = el('button', {type: 'button', class: 'editor-replace-all', text: 'Tout remplacer'});
-    const count = el('span', {class: 'editor-count muted', role: 'status', 'aria-live': 'polite'});
+    const count = el('span', {class: 'editor-count muted', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true'});
     const search = el('div', {class: 'editor-search', id: `${id}-search`, role: 'search', hidden: true},
       query, prev, next, el('label', {class: 'choice', for: `${id}-case`}, caseBox, ' Respecter la casse'),
       replacement, replaceOne, replaceAll, count);
@@ -254,7 +254,9 @@
       const column = position - state.starts[low] + 1;
       const total = state.starts.length;
       const plain = area.value.length > MAX_HIGHLIGHT ? ' · coloration désactivée (fichier volumineux)' : '';
-      status.textContent = `Ligne ${line}, colonne ${column} · ${total} ligne(s) · ${LABELS[state.lang]}${plain}`;
+      // Etat modifie repete dans le statut, qui decrit la zone de saisie (lecteurs d'ecran).
+      const edited = badge.hidden ? '' : ' · modifié';
+      status.textContent = `Ligne ${line}, colonne ${column} · ${total} ligne(s) · ${LABELS[state.lang]}${plain}${edited}`;
     }
 
     function modified() {

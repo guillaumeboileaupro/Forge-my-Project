@@ -46,7 +46,8 @@
   function create(root, options) {
     const state = {profiles: {}, timer: null, ready: false};
 
-    const draft = el('p', {id: 'draft-status', class: 'muted hint', role: 'status'}, 'Sauvegarde automatique dans ce navigateur.');
+    // Annoncee par une zone differee du parcours (journey.js, announceLater) : pas de zone d'etat ici.
+    const draft = el('p', {id: 'draft-status', class: 'muted hint'}, 'Sauvegarde automatique dans ce navigateur.');
     const select = el('select', {id: 'profile-select'});
     const info = el('p', {id: 'profile-info', class: 'muted hint'});
     const load = el('button', {type: 'button', id: 'profile-load', text: 'Charger le profil', disabled: true});
@@ -59,7 +60,8 @@
     const exportButton = el('button', {type: 'button', id: 'answers-export', text: 'Exporter (JSON)'});
     const importInput = el('input', {type: 'file', id: 'answers-import', accept: 'application/json,.json', class: 'file-input'});
     const reset = el('button', {type: 'button', id: 'answers-reset', text: 'Réinitialiser'});
-    const alert = el('p', {id: 'answers-alert', class: 'wf-error', role: 'alert'});
+    // aria-live et aria-atomic explicites (implicites selon ARIA, non exposes par Firefox) : Orca lit tout le message.
+    const alert = el('p', {id: 'answers-alert', class: 'wf-error', role: 'alert', 'aria-live': 'assertive', 'aria-atomic': 'true'});
 
     root.replaceChildren(
       el('h3', {class: 'box-title', id: 'answers-title', text: 'Réponses'}),

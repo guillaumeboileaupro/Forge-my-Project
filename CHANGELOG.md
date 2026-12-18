@@ -4,6 +4,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 
 ## [Unreleased]
 
+### Corrige
+- Lecteur d'ecran (parcours v2, checklist Orca E18) : avis d'etape et sauvegarde automatique annonces apres le nouveau rendu de l'etape (Orca les perdait dans l'afflux d'evenements) ; zones d'etat lues en entier (`aria-atomic`) ; erreur d'import annoncee (alerte vide retiree de l'arbre d'accessibilite par `display: none`) ; etat « modifie » de l'editeur, gravite des diagnostics, provenance et decision des skills annonces avec leurs boutons ; focus rendu au bouton apres un appel au serveur (« Valider les fichiers »).
+
+### Ajoute
+- Recette lecteur d'ecran automatisee avec Orca reel (`tests/test_e2e_orca.py`, FORGE_E2E=1 et FORGE_ORCA=1) : ecran virtuel, bus d'accessibilite et Orca muet prives, annonces relues dans le journal d'Orca ; resultat point par point dans docs/E18_ACCEPTANCE.md.
+
 ### Securite
 - Exception d'audit npm GHSA-fc5q-39xc-vjpf (picomatch) retiree apres son expiration du 2026-12-17 : l'avis a ete retire par GitHub le 2026-11-18 et la base d'avis npm ne le signale plus. Le registre des exceptions est vide ; la passerelle des projets generes bloque de nouveau tout avis de severite >= seuil. Les tests de la passerelle utilisent une exception de test datee depuis le jour courant.
 

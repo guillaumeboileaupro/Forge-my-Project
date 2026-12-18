@@ -5,6 +5,8 @@
 'use strict';
 
 (function () {
+  let serial = 0; // identifiants uniques de la provenance et de la decision decrivant les boutons
+
   function el(tag, attributes = {}, ...children) {
     const node = document.createElement(tag);
     for (const [key, value] of Object.entries(attributes)) {
@@ -49,7 +51,7 @@
     const empty = el('p', {id: 'skills-empty', class: 'muted', text: 'Aucun skill externe approuvé.'});
     const approved = el('ul', {id: 'skills-approved', class: 'skill-list', 'aria-labelledby': 'skills-approved-title'});
     const verify = el('button', {type: 'button', id: 'skills-verify', text: 'Vérifier les approbations (réseau)', disabled: true});
-    const status = el('p', {id: 'skills-status', class: 'muted', role: 'status'});
+    const status = el('p', {id: 'skills-status', class: 'muted', role: 'status', 'aria-atomic': 'true'});
 
     root.replaceChildren(
       el('p', {class: 'muted hint', text: "Recherche explicite sur GitHub (catalogues reconnus, recherche de code si la CLI gh est connectée). "
@@ -92,10 +94,14 @@
       candidates.replaceChildren(...state.candidates.map(candidate => {
         const id = key(candidate);
         const decision = state.approvals.some(item => key(item) === id) ? 'approved' : state.decisions[id];
+        // Provenance et decision en description : annoncees avec les boutons atteints au clavier.
+        const sourceId = `skill-source-${serial += 1}`;
+        const decisionId = `skill-decision-${serial}`;
+        const described = `${sourceId} ${decisionId}`;
         const approve = el('button', {type: 'button', 'data-action': 'approve', 'aria-label': `Approuver ${candidate.name}`,
-                                      text: 'Approuver', disabled: decision === 'approved'});
+                                      'aria-describedby': described, text: 'Approuver', disabled: decision === 'approved'});
         const refuse = el('button', {type: 'button', 'data-action': 'refuse', 'aria-label': `Refuser ${candidate.name}`,
-                                     text: 'Refuser', disabled: decision === 'refused'});
+                                     'aria-describedby': described, text: 'Refuser', disabled: decision === 'refused'});
         approve.addEventListener('click', () => decide(candidate, 'approved'));
         refuse.addEventListener('click', () => decide(candidate, 'refused'));
         const rows = [['Description', candidate.description || '(aucune)'],
@@ -106,10 +112,10 @@
         const label = decision === 'approved' ? 'Approuvé' : decision === 'refused' ? 'Refusé' : 'En attente de décision';
         return el('li', {class: `skill ${decision || ''}`.trim(), 'data-skill': candidate.name},
           el('p', {class: 'skill-title'}, el('strong', {text: candidate.name}), ' ',
-            el('span', {class: `tag ${candidate.recognized ? 'ok' : 'warning'}`,
+            el('span', {class: `tag ${candidate.recognized ? 'ok' : 'warning'}`, id: sourceId,
                         text: candidate.recognized ? 'source reconnue' : 'source non reconnue'})),
           facts(rows), reviewLink(candidate), el('div', {class: 'answers-actions'}, approve, refuse),
-          el('p', {class: 'muted decision', text: label}));
+          el('p', {class: 'muted decision', id: decisionId, text: label}));
       }));
     }
 

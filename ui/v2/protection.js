@@ -33,7 +33,7 @@
     const copy = el('button', {type: 'button', id: 'gh-copy', text: 'Copier la commande', disabled: true});
     const preview = el('div', {id: 'gh-preview', hidden: true}, summary,
       el('label', {for: 'gh-command', text: 'Commande à relire puis exécuter manuellement'}), command, copy);
-    const status = el('p', {id: 'gh-status', class: 'muted', role: 'status'});
+    const status = el('p', {id: 'gh-status', class: 'muted', role: 'status', 'aria-atomic': 'true'});
 
     root.replaceChildren(
       el('p', {class: 'muted hint', text: 'Inspection en lecture seule via la CLI gh. Forge prépare une commande mais ne modifie jamais '
