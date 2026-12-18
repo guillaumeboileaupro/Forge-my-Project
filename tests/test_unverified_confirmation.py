@@ -208,12 +208,12 @@ class SecurityPreservedTests(Harness):
         self.assertEqual(status, 400)
         self.assertFalse(dest.exists())
 
-    def test_security_thresholds_and_picomatch_exception_unchanged(self):
+    def test_security_thresholds_and_expired_picomatch_exception_removed(self):
         tools = load_security_tools()
         self.assertEqual(tools["npm_audit_level"], {"strict": "high", "hardened": "moderate"})
         self.assertEqual(tools["sast_severity"], {"strict": "medium", "hardened": "low"})
-        self.assertEqual([(e["id"], e["package"], e["expires"]) for e in tools["npm_audit_exceptions"]],
-                         [("GHSA-fc5q-39xc-vjpf", "picomatch", "2026-12-17")])
+        # GHSA-fc5q-39xc-vjpf retire par GitHub le 2026-11-18 : exception expiree supprimee, aucune autre.
+        self.assertEqual(tools["npm_audit_exceptions"], [])
 
 
 if __name__ == "__main__":

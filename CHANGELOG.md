@@ -4,6 +4,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 
 ## [Unreleased]
 
+### Securite
+- Exception d'audit npm GHSA-fc5q-39xc-vjpf (picomatch) retiree apres son expiration du 2026-12-17 : l'avis a ete retire par GitHub le 2026-11-18 et la base d'avis npm ne le signale plus. Le registre des exceptions est vide ; la passerelle des projets generes bloque de nouveau tout avis de severite >= seuil. Les tests de la passerelle utilisent une exception de test datee depuis le jour courant.
+
 ### Ajoute
 - Benchmark hors ligne du Code Execution MCP (CE-07, issue #75, scripts/benchmark_code_execution.py, docs/CODE_EXECUTION_BENCHMARK.md) : quatre approches (direct, direct avec schemas differes, runner a cache froid et chaud) sur le serveur simule ; octets de contexte deterministes, jetons estimes, appels, reussite, latence. Contexte divise par environ 380 (gros resultat) et 29 (enchainement) face au chargement differe seul ; runner moins bon pour un appel unique court.
 - Option Code Execution MCP dans les projets generes (CE-05, issue #75) : option `code_execution`, desactivee par defaut et refusee sans serveur MCP choisi ; regles `option-code-execution`, `code-execution-claude` et `code-execution-codex` (runner `tools/mcp_runner/`, configuration `servers.json` propre au runner, politique `policy.json` limitee aux serveurs choisis, skill `mcp-code-execution` pour Claude Code et Codex, section de docs/MCP.md, exclusion Ruff du runner) ; case a cocher dans le parcours v2. Sans l'option, les fichiers generes sont inchanges.
