@@ -1,6 +1,6 @@
 # Plan des releases
 
-Versions publiees : **v1.0.0** (tag sur `9effa1d`) et **v1.1.0** (tag sur le commit de release de main), le 19 novembre 2026. Notes : CHANGELOG.md. Les conditions communes de publication et la procedure de retour arriere sont dans [MAINTENANCE.md](MAINTENANCE.md), sections 6 et 7. Chaque critere ci-dessous se coche avec la preuve (PR, run CI, commande et resultat), jamais sur declaration.
+Versions publiees : **v1.0.0** (tag sur `9effa1d`) et **v1.1.0** (tag sur le commit de release de main), le 19 novembre 2026 ; **v2.0.0** (tag sur le commit de release de main, VSIX de l'extension VS Code joint), le 18 decembre 2026. Notes : CHANGELOG.md. Les conditions communes de publication et la procedure de retour arriere sont dans [MAINTENANCE.md](MAINTENANCE.md), sections 6 et 7. Chaque critere ci-dessous se coche avec la preuve (PR, run CI, commande et resultat), jamais sur declaration.
 
 Statuts des taches : [../TODO.md](../TODO.md). Criteres d'acceptation detailles : [ROADMAP_2026.md](ROADMAP_2026.md).
 
@@ -31,10 +31,10 @@ Limites a reporter dans le changelog de v1.0.0 : exceptions d'audit actives (reg
 
 | Critere | Taches | Preuve attendue | Etat |
 | --- | --- | --- | --- |
-| Reconstruction complete de l'interface (pas un relooking), ancienne UI conservee jusqu'a validation | E14, E15, E16, E17 (sous-lot E17a) | design system revu, coque, parcours, editeur et diagnostics testes | a faire |
-| Ameliorations de securite | E06, E10, E11 | NON VERIFIE confirme et journalise ; Docker et Semgrep bloquants ; verification statique des API | E06 fait (PR #31) ; E10 et E11 a faire |
-| Enrichissement des catalogues et des stacks | E12, E13 | skills et stacks testes, catalogue local borne | a faire |
-| Validation fonctionnelle et visuelle complete | E18 (sous-lots E18a, E18b) | captures approuvees, Firefox, clavier, accessibilite, performances, resolutions | a faire |
-| Conditions communes de release | - | MAINTENANCE.md section 6 | a verifier a la release |
+| Reconstruction complete de l'interface (pas un relooking), ancienne UI conservee jusqu'a validation | E14, E15, E16, E17 (sous-lot E17a) | design system revu, coque, parcours, editeur et diagnostics testes | fait (PR #39, #49, #43, #44, #51 ; bascule PR #58) |
+| Ameliorations de securite | E06, E10, E11 | NON VERIFIE confirme et journalise ; Docker et Semgrep bloquants ; verification statique des API | fait (PR #31, #38, #40) |
+| Enrichissement des catalogues et des stacks | E12, E13 | skills et stacks testes, catalogue local borne | fait (PR #41, #42) |
+| Validation fonctionnelle et visuelle complete | E18 (sous-lots E18a, E18b) | captures approuvees, Firefox, clavier, accessibilite, performances, resolutions | fait (PR #45, #53, #56, #57, #58, #59 ; checklist Orca automatisee, PASS avec reserves, docs/E18_ACCEPTANCE.md) |
+| Conditions communes de release | - | MAINTENANCE.md section 6 | fait : voir TODO.md (release du 18/12) |
 
 v2.0.0 est MAJEUR parce que l'interface et les parcours changent pour l'utilisateur. Une incompatibilite des formats (profils, API locale) devra etre listee dans la rubrique Modifie du changelog avec sa migration.
