@@ -7,6 +7,7 @@
   const SEVERITIES = [['error', 'Erreurs'], ['warning', 'Avertissements'], ['info', 'Informations']];
   const ORDER = {error: 0, warning: 1, info: 2};
   const LEVEL = {error: 'erreur', warning: 'avertissement', info: 'info'};
+  let serial = 0; // identifiants uniques des textes decrivant les boutons « Aller à »
 
   function el(tag, attributes = {}, ...children) {
     const node = document.createElement(tag);
@@ -44,7 +45,7 @@
     const search = el('input', {type: 'search', class: 'diag-search', autocomplete: 'off',
       'aria-label': 'Filtrer les diagnostics par texte', placeholder: 'Filtrer (message, code, sujet)'});
     search.addEventListener('input', () => { state.text = search.value.trim().toLowerCase(); render(); });
-    const summary = el('p', {class: 'diag-summary muted', role: 'status', 'aria-live': 'polite'});
+    const summary = el('p', {class: 'diag-summary muted', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true'});
     const list = el('ul', {class: 'diagnostics', 'aria-label': 'Diagnostics'});
     root.replaceChildren(el('div', {class: 'diag-toolbar'}, filters, search), summary, list);
 
@@ -56,12 +57,16 @@
 
     function entry(item) {
       const target = options.resolve ? options.resolve(item) : null;
+      const textId = `diag-text-${serial += 1}`;
       const node = el('li', {class: `diag diag-${item.severity}`, 'data-code': item.code || ''},
-        el('span', {class: 'diag-level', text: LEVEL[item.severity] || item.severity}), ` ${item.message}`);
+        el('span', {id: textId}, el('span', {class: 'diag-level', text: LEVEL[item.severity] || item.severity}),
+          ` ${item.message}`));
       const meta = [item.code, item.subject && item.subject !== item.code ? item.subject : ''].filter(Boolean).join(' · ');
       if (meta) node.append(el('span', {class: 'diag-meta mono muted', text: ` ${meta}`}));
       if (target) {
-        const go = el('button', {type: 'button', class: 'diag-go', text: `Aller à : ${target.label}`});
+        // Gravite et message en description : annonces avec le bouton, atteint seul au clavier.
+        const go = el('button', {type: 'button', class: 'diag-go', 'aria-describedby': textId,
+          text: `Aller à : ${target.label}`});
         go.addEventListener('click', () => options.navigate(target));
         node.append(' ', go);
       }

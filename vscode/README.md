@@ -26,7 +26,7 @@ Commandes (palette, catégorie « Forge ») : ouvrir le questionnaire, démarrer
 Prérequis : VS Code 1.90 ou plus (testé avec 1.146), Python 3.11 ou plus, une copie de ce dépôt (le moteur n'est pas embarqué dans le VSIX). Node.js n'est utile que pour les tests.
 
 1. Construire le VSIX depuis la racine du dépôt : `python3 scripts/build_vsix.py`. Le fichier est écrit dans `.tmp-vsix/` (ignoré par Git) ; deux constructions du même code donnent le même fichier, octet pour octet.
-2. Installer : `code --install-extension .tmp-vsix/forge-my-project-0.4.0.vsix` (ou, dans VS Code : Extensions, menu « … », « Installer à partir d'un VSIX »).
+2. Installer : `code --install-extension .tmp-vsix/forge-my-project-2.0.0.vsix` (ou le fichier joint a la release GitHub v2.0.0) (ou, dans VS Code : Extensions, menu « … », « Installer à partir d'un VSIX »).
 3. Régler, dans les paramètres de l'utilisateur :
    - `forge.enginePath` : **obligatoire une fois installée**, dossier de ce dépôt (celui qui contient `server.py`). Vide, l'extension cherche le moteur à côté d'elle-même, ce qui ne marche qu'en développement.
    - `forge.pythonPath` : interpréteur Python 3.11 ou plus, si `python3` est plus ancien.

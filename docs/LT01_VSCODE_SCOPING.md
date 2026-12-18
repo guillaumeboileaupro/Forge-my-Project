@@ -69,7 +69,7 @@ Initialiser le workspace ouvert dans VS Code avec Forge-my-Project, sans ouvrir 
 3. Ajout d'une version de contrat à l'API locale et, à évaluer, d'un jeton de session.
 4. Interface de la Webview : sous-ensemble compact (questionnaire, aperçu, diagnostics, validation), l'application restant complète.
 5. Répartition : l'idée proposait Codex pour l'extension TypeScript et Claude pour le contrat moteur ; à confirmer, ou Claude seul.
-6. Version cible : après v2.0.0 (v2.1.0 ou v3.0.0 selon l'impact sur le contrat).
+6. Version cible : après v2.0.0 (v2.1.0 ou v3.0.0 selon l'impact sur le contrat). **Décidé le 18/12/2026 (demande du propriétaire de publier)** : l'extension est livrée avec v2.0.0, en VSIX 2.0.0 joint à la release. `main` contient déjà l'extension, et l'étiquetage d'un commit plus ancien aurait exclu les corrections d'accessibilité trouvées par la checklist Orca. Le contrat reste 1, avec un impact additif seulement (`GET /api/version` et jeton facultatif).
 
 ## 8. Cahier de tests (résumé)
 

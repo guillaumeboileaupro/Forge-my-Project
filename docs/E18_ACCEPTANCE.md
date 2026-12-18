@@ -17,7 +17,7 @@ Statuts : **PASS** = vérifié par un test automatisé exécuté en CI ; **EN AT
 | Contrastes | Chaque texte visible, deux thèmes, 4,5:1 ou 3:1 (E18a) | PASS |
 | Budgets mesurés | Lignes `E18A-BUDGET` du journal CI ; dernières valeurs locales : premier rendu 144 ms, aperçu 404 ms, interactions ≤ 66 ms | PASS (machine de référence à fixer) |
 | Captures approuvées | 30 captures du 26/11/2026, approuvées par le propriétaire le 28/11/2026 | PASS (approbation du propriétaire) |
-| Lecteur d'écran | Pré-audit automatique (noms accessibles calculés par Firefox, références ARIA, identifiants uniques ; `tests/test_e2e_a11y_firefox.py`) : PASS. Checklist Orca ci-dessous | EN ATTENTE (Orca) |
+| Lecteur d'écran | Pré-audit automatique (`tests/test_e2e_a11y_firefox.py`) : PASS. Checklist jouée avec Orca 42 réel (`tests/test_e2e_orca.py`, 18/12/2026, 3 exécutions sur 3) : 12 points PASS, 2 points limités par Orca 42 (7, 8), écriture du point 14 non jouée en local ; 7 défauts trouvés et corrigés. Pas d'écoute humaine | PASS avec réserves (Orca automatisé) |
 | CI verte | Dernières exécutions de `main` | PASS |
 | Absence de P0/P1 | Revue indépendante par un agent de revue distinct (lecture seule) sur `main` au commit 5e1b00e, le 29/11/2026 : APPROVED, aucun P0/P1, 3 P3 corrigés et testés ; remarques P1 des revues automatiques traitées (PR #55) ou non applicables (commits inexistants ou historiques). Pas de revue humaine | PASS (revue par agent) |
 
@@ -59,7 +59,7 @@ Style terminal (issue #69) : PR #74 fusionnée à la demande du propriétaire le
 
 ## Checklist lecteur d'écran (Orca, Firefox)
 
-Orca est installé sur le poste du propriétaire ; aucun lecteur d'écran n'est disponible en CI. Le pré-audit automatique vérifie déjà, dans sept états du parcours (questionnaire, plan, atelier avec recherche, profils et protection ouverts, validation et comparaison, palette, skills), que chaque contrôle visible a un nom accessible et qu'aucune référence ARIA n'est cassée ; la checklist vérifie ce qu'il ne voit pas (annonces, ordre, comportement). Lancer `python3 server.py`, ouvrir `/v2/parcours` dans Firefox, activer Orca (`Super+Alt+S`) et cocher chaque point. Un point en échec est noté avec l'annonce entendue.
+Orca est installé sur le poste du propriétaire ; aucun lecteur d'écran n'est disponible en CI. La checklist est jouée automatiquement par `tests/test_e2e_orca.py` (voir « Résultat » ci-dessous) ; un passage à l'écoute reste possible avec la procédure manuelle. Le pré-audit automatique vérifie déjà, dans sept états du parcours (questionnaire, plan, atelier avec recherche, profils et protection ouverts, validation et comparaison, palette, skills), que chaque contrôle visible a un nom accessible et qu'aucune référence ARIA n'est cassée ; la checklist vérifie ce qu'il ne voit pas (annonces, ordre, comportement). Lancer `python3 server.py`, ouvrir `/v2/parcours` dans Firefox, activer Orca (`Super+Alt+S`) et cocher chaque point. Un point en échec est noté avec l'annonce entendue.
 
 1. Le titre de la page et le lien « Aller au questionnaire » sont annoncés ; le lien amène au questionnaire.
 2. Les boutons du rail annoncent leur nom (« Panneau Étapes »…) et leur état pressé.
@@ -75,6 +75,36 @@ Orca est installé sur le poste du propriétaire ; aucun lecteur d'écran n'est 
 12. La section « Réponses » annonce la sauvegarde automatique et les erreurs d'import (alerte).
 13. Les skills annoncent « source reconnue / non reconnue » et la décision prise.
 14. La validation, la comparaison et l'écriture annoncent chaque résultat ; la confirmation d'écriture est lisible avant validation.
+
+### Résultat du 18/12/2026 (Orca 42 réel, automatisé)
+
+Commande : `FORGE_E2E=1 FORGE_ORCA=1 python3 -m unittest tests.test_e2e_orca` (Orca, Xvfb, xdotool, at-spi2-core, geckodriver). Orca, Firefox et le bus d'accessibilité tournent dans un écran virtuel et sur un bus privés ; Orca a sa parole active mais aucun serveur de synthèse (rien n'est joué) ; ses annonces sont relues dans son journal (`SPEECH OUTPUT`). Les touches de l'application passent par WebDriver (comme en mode focus) ; la lecture ligne à ligne d'Orca par le clavier X. Ce n'est pas une écoute humaine. 3 exécutions consécutives réussies.
+
+| Point | Annonce relevée (extrait) | Statut |
+| --- | --- | --- |
+| 1 | « Forge-my-Project document web » ; « Aller au questionnaire lien » ; activé : « étape 1 : projet » | PASS |
+| 2 | « Panneau Étapes bouton à deux états pressé », puis « non pressé » / « pressé » | PASS |
+| 3 | « 2 étape(s) complète(s) sur 5 applicable(s) » (lecture ligne à ligne) | PASS |
+| 4 | « étape 2 : langages et environnement en-tête niveau 2 » ; « outil en ligne de commande, non sélectionné bouton radio » ; « Python case à cocher cochée » | PASS |
+| 5 | « Retiré car la condition n'est plus remplie : pytest. » | PASS après correction |
+| 6 | « Aperçu à jour : 25 fichier(s), 6 règle(s). », « Aperçu périmé : mise à jour après la saisie. » ; le focus reste sur la case | PASS |
+| 7 | « Plan onglet de page », flèche droite : « Résumé onglet de page » | PARTIEL : Orca 42 n'énonce ni « sélectionné » ni « n sur m » avec ses réglages par défaut (`aria-selected` et la liste d'onglets sont exposés) |
+| 8 | « séparateur vertical Largeur du panneau Étapes » | PARTIEL : Orca 42 ne lit pas la valeur d'un séparateur ; `aria-valuenow` et `aria-valuetext` (« N pixels ») sont exposés et changent aux flèches |
+| 9 | « Commandes disponibles Liste à 18 éléments », option active, puis Échap : « Commandes bouton » | PASS |
+| 10 | « pyproject.toml Ligne 1, colonne 1 · 36 ligne(s) · TOML » ; après saisie « … · modifié » ; recherche « 1 sur 19 » | PASS après correction |
+| 11 | « Aller à : description bouton, [AVERTISSEMENT] Description vide… » ; Entrée : « Description (facultative) zone de saisie » | PASS après correction |
+| 12 | « Réponses sauvegardées automatiquement à … » ; « Import refusé : le fichier n'est pas un JSON valide. » | PASS après correction |
+| 13 | « Approuver webapp-testing bouton, source reconnue, En attente de décision » ; « Skill « webapp-testing » approuvé au commit … » ; « … refusé : il ne sera pas copié. » | PASS après correction |
+| 14 | « Contenus validés : comparer avec la destination… » (focus rendu au bouton) ; « Comparaison refusée : Destination interdite… » | PARTIEL : destination locale dans le dépôt, refusée par conception ; confirmation et écriture NON VERIFIE en local |
+
+Défauts trouvés et corrigés (interface v2) :
+- l'avis d'étape (point 5) et la sauvegarde automatique (point 12) changeaient pendant le nouveau rendu de l'étape ; Orca 42 purge sa file d'événements lors de cet afflux et les perdait. Ils s'affichent toujours tout de suite et sont annoncés 500 ms plus tard par une zone dédiée (`announceLater`, journey.js) ;
+- les zones d'état n'étaient lues qu'en partie (Firefox ne transmet que le texte modifié) : `aria-atomic="true"` explicite (implicite selon ARIA pour `status` et `alert`, non exposé par Firefox) ;
+- l'erreur d'import n'était jamais annoncée : l'alerte vide était masquée par `display: none`, donc absente de l'arbre d'accessibilité ; les zones vides sont désormais hors du flux mais présentes (même règle pour `#skills-status` et `#gh-status`) ;
+- l'éditeur n'annonçait pas l'état modifié : le statut décrivant la zone de saisie se termine par « · modifié » ;
+- le bouton « Aller à » d'un diagnostic n'annonçait pas sa gravité : gravité et message en description ;
+- les boutons Approuver et Refuser d'un skill n'annonçaient ni la provenance ni la décision : description ajoutée ;
+- après « Valider les fichiers », le focus retombait sur le document (bouton désactivé pendant l'appel) : il est rendu au bouton d'origine.
 
 ## Bascule (après approbation uniquement)
 

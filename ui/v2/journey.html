@@ -78,7 +78,7 @@
       <h2 id="step-title" tabindex="-1"></h2>
       <p id="step-help" class="muted"></p>
       <div id="step-body"></div>
-      <p id="step-notice" class="notice" role="status" aria-live="polite"></p>
+      <p id="step-notice" class="notice"></p>
       <div class="step-actions">
         <button type="button" id="prev">Étape précédente</button>
         <button type="button" id="next" class="primary">Étape suivante</button>
@@ -95,7 +95,7 @@
           <button type="button" class="icon-button" data-hide="preview" aria-label="Masquer le panneau Aperçu" title="Masquer le panneau Aperçu">×</button>
         </div>
       </div>
-      <p id="validation" class="validation" role="status" aria-live="polite" data-state="idle">Renseigner le nom du projet pour calculer l'aperçu.</p>
+      <p id="validation" class="validation" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Renseigner le nom du projet pour calculer l'aperçu.</p>
       <div id="alerts" role="alert"></div>
       <div class="tabs" role="tablist" aria-label="Vues de l'aperçu" id="preview-tabs">
         <button type="button" role="tab" id="tab-plan" data-tab="plan" aria-controls="view-plan" aria-selected="true">Plan</button>

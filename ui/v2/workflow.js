@@ -37,7 +37,7 @@
     const state = {assessment: null, validated: null, comparison: null, resolutions: {}, conflictPath: null,
                    writeRoot: '', busy: false};
 
-    const status = el('p', {class: 'wf-status', id: 'wf-status', role: 'status', 'aria-live': 'polite'});
+    const status = el('p', {class: 'wf-status', id: 'wf-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true'});
     const netVerify = el('input', {type: 'checkbox', id: 'wf-net-verify'});
     const netSkills = el('input', {type: 'checkbox', id: 'wf-net-skills'});
     const online = el('button', {type: 'button', id: 'wf-online', text: 'Vérifier en ligne', disabled: true});
@@ -165,6 +165,7 @@
     }
 
     async function run(label, action) {
+      const origin = document.activeElement;
       state.busy = true;
       update();
       setStatus(label);
@@ -175,6 +176,10 @@
       } finally {
         state.busy = false;
         update();
+        // Le bouton desactive pendant l'appel perd le focus (renvoye au document) : le lui rendre s'il est de
+        // nouveau actif, sans deplacer un focus pose ailleurs entre-temps (ex. diff de la comparaison).
+        const lost = !document.activeElement || document.activeElement === document.body;
+        if (lost && origin && origin !== document.body && origin.isConnected && !origin.disabled) origin.focus();
       }
     }
 

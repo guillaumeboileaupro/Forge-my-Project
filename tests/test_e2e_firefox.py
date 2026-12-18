@@ -69,8 +69,9 @@ class FirefoxFormTests(unittest.TestCase):
                 break
             except OSError:
                 time.sleep(0.1)
-        caps = {"capabilities": {"alwaysMatch": {"browserName": "firefox",
-                                                 "moz:firefoxOptions": {"args": ["-headless"]}}}}
+        # Fenetre visible pour la recette Orca (ecran virtuel prive) ; headless partout ailleurs.
+        caps = {"capabilities": {"alwaysMatch": {"browserName": "firefox", "moz:firefoxOptions": {
+            "args": list(getattr(cls, "FIREFOX_ARGS", ["-headless"]))}}}}
         cls.session = cls.call("POST", "/session", caps)["sessionId"]
 
     @classmethod

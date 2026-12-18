@@ -776,7 +776,24 @@ function registerCommands(shell) {
   return views;
 }
 
+// Avis d'etape et sauvegarde automatique : affiches tout de suite, annonces 500 ms plus tard dans une zone
+// dediee. Ils changent avec un nouveau rendu de l'etape, dont la rafale d'evenements d'accessibilite et le
+// retour du focus font ecarter les annonces en attente par le lecteur d'ecran (Orca 42 : purge en cas d'afflux).
+const ANNOUNCE_DELAY_MS = 500;
+function announceLater(source) {
+  const announcer = el('p', {id: `${source.id}-announcer`, class: 'sr-only', role: 'status', 'aria-live': 'polite',
+    'aria-atomic': 'true'});
+  source.after(announcer);
+  let timer = null;
+  new MutationObserver(() => {
+    clearTimeout(timer);
+    announcer.textContent = '';
+    timer = setTimeout(() => { announcer.textContent = source.textContent; }, ANNOUNCE_DELAY_MS);
+  }).observe(source, {childList: true, characterData: true, subtree: true});
+}
+
 async function init() {
+  announceLater($('#step-notice'));
   window.forgeJourney.views = registerCommands(window.forgeShell);
   try {
     const response = await fetch('/api/catalog');
@@ -805,6 +822,7 @@ async function init() {
   window.ForgeProtection.create($('#protection'));
   answersTools = window.ForgeAnswers.create($('#answers'), {collect: collectAnswers, apply: applyAnswers,
     reset: resetAnswers, status: notice});
+  announceLater($('#draft-status'));
   window.forgeJourney.answers = answersTools;
   window.forgeJourney.skills = skills;
   window.forgeJourney.editor = editor;
